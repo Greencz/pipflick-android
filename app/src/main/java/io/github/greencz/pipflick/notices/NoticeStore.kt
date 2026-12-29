@@ -18,6 +18,11 @@ class NoticeStore(context: Context) {
         get() = kept.getString(SERVER_KEY, null)
         set(value) = kept.edit(commit = true) { putString(SERVER_KEY, value) }
 
+    /** What Google knows the address by. */
+    var name: String?
+        get() = kept.getString(NAME, null)
+        set(value) = kept.edit(commit = true) { putString(NAME, value) }
+
     var endpoint: String?
         get() = kept.getString(ENDPOINT, null)
         set(value) = kept.edit(commit = true) { putString(ENDPOINT, value) }
@@ -51,11 +56,12 @@ class NoticeStore(context: Context) {
 
     /** Whatever still arrives after this cannot be read. */
     fun forget() = kept.edit(commit = true) {
-        listOf(PRIVATE_KEY, PUBLIC_POINT, SECRET, SERVER_KEY, ENDPOINT).forEach { remove(it) }
+        listOf(PRIVATE_KEY, PUBLIC_POINT, SECRET, SERVER_KEY, NAME, ENDPOINT).forEach { remove(it) }
     }
 
     private companion object {
         const val SERVER_KEY = "server_key"
+        const val NAME = "name"
         const val ENDPOINT = "endpoint"
         const val TEXTS = "texts"
         const val PRIVATE_KEY = "private"

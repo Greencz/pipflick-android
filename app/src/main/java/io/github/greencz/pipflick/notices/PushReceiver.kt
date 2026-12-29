@@ -1,5 +1,6 @@
 package io.github.greencz.pipflick.notices
 
+import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -14,6 +15,8 @@ class PushReceiver : BroadcastReceiver(), KoinComponent {
     private val poster: NoticePoster by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
+        // Otherwise Play services take it for a message that nobody got
+        if (isOrderedBroadcast) resultCode = Activity.RESULT_OK
         val message = intent.getByteArrayExtra("rawData") ?: return
         val keys = store.getKeys() ?: return
         try {

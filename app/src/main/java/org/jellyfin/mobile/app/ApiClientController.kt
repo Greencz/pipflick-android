@@ -84,8 +84,8 @@ class ApiClientController(
     private fun configureApiClientUser(userId: UUID, accessToken: String) {
         apiClient.update(
             accessToken = accessToken,
-            // Append user id to device id to ensure uniqueness across sessions
-            deviceInfo = baseDeviceInfo.copy(id = baseDeviceInfo.id + userId),
+            // Always the same id. The page signs in before the user is known, and the server would take it for another device later
+            deviceInfo = baseDeviceInfo,
         )
     }
 
@@ -102,7 +102,7 @@ class ApiClientController(
         return jellyfin.createApi(
             baseUrl = serverUser.server.hostname,
             accessToken = serverUser.user.accessToken,
-            deviceInfo = baseDeviceInfo.copy(id = baseDeviceInfo.id + serverUser.user.userId),
+            deviceInfo = baseDeviceInfo,
         )
     }
 }

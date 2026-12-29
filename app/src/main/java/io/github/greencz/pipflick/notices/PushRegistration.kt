@@ -20,6 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import timber.log.Timber
 import java.io.IOException
+import java.util.UUID
 
 /**
  * Gets this phone an address that a server can send messages to.
@@ -41,9 +42,12 @@ class PushRegistration(private val context: Context, private val store: NoticeSt
     @Throws(IOException::class)
     suspend fun register(serverKey: String): String = lock.withLock {
         store.getOrMakeKeys()
-        val token = ask(serverKey, isEnd = false).getString("registration_id")
+        // A server that lost its key gets a new address, and so does whoever turned it off before
+        val name = store.name?.takeIf { store.serverKey == serverKey } ?: (NAME + UUID.randomUUID())
+        val token = ask(serverKey, name, isEnd = false).getString("registration_id")
             ?: throw IOException("Google Play services gave no address")
         val endpoint = ADDRESS + token.removePrefix(TOKEN_PREFIX)
+        store.name = name
         store.serverKey = serverKey
         store.endpoint = endpoint
         endpoint
@@ -52,24 +56,25 @@ class PushRegistration(private val context: Context, private val store: NoticeSt
     /** After this nothing arrives any more, also when the server does not know yet. */
     suspend fun unregister() = lock.withLock {
         val serverKey = store.serverKey
+        val name = store.name
         store.forget()
-        if (serverKey != null) {
+        if (serverKey != null && name != null) {
             try {
-                ask(serverKey, isEnd = true)
+                ask(serverKey, name, isEnd = true)
             } catch (e: IOException) {
                 Timber.w(e, "The address stays, but its messages cannot be read any more")
             }
         }
     }
 
-    private suspend fun ask(serverKey: String, isEnd: Boolean): Bundle {
+    private suspend fun ask(serverKey: String, name: String, isEnd: Boolean): Bundle {
         val question = bundleOf(
             "scope" to "GCM",
             "sender" to serverKey,
             "subscription" to serverKey,
             "X-subscription" to serverKey,
-            "subtype" to SUBTYPE,
-            "X-subtype" to SUBTYPE,
+            "subtype" to name,
+            "X-subtype" to name,
             "kid" to KEY_ID,
         )
         if (isEnd) question.putString("delete", "1")
@@ -126,7 +131,9 @@ class PushRegistration(private val context: Context, private val store: NoticeSt
         const val PLAY_SERVICES = "com.google.android.gms"
         const val REGISTER = "com.google.android.c2dm.intent.REGISTER"
         const val ADDRESS = "https://fcm.googleapis.com/fcm/send/"
-        const val SUBTYPE = "wp:pipflick"
+
+        // Google does not bring an address back to life, so each one has a name of its own, the way browsers do it
+        const val NAME = "wp:pipflick#"
         const val KEY_ID = "0:pipflick"
 
         // The token comes back behind the name it was asked with
