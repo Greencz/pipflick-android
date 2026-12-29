@@ -36,6 +36,7 @@ class PlayerExtrasView(
     fun show(content: PlayerCard?) {
         card.root.isVisible = content != null && !isSmall
         showChoice()
+        card.playerCardNo.isVisible = content != PlayerCard.Lost
         when (content) {
             is PlayerCard.Next -> {
                 card.playerCardTitle.text = context.getString(R.string.next_in, seconds(content.startsIn))
@@ -48,6 +49,11 @@ class PlayerExtrasView(
                 card.playerCardText.text = context.getString(R.string.sleep_soon_text)
                 yes(R.string.sleep_more) { extras.sleep(SleepChoice.After(MORE)) }
                 no(R.string.sleep_off) { extras.sleep(SleepChoice.Off) }
+            }
+            PlayerCard.Lost -> {
+                card.playerCardTitle.setText(R.string.lost_title)
+                card.playerCardText.setText(R.string.lost_text)
+                yes(R.string.lost_try) { extras.tryAgain() }
             }
             null -> Unit
         }

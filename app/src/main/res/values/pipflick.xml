@@ -53,6 +53,8 @@
     <string name="update_channel">New versions of the app</string>
     <string name="update_title">PipFlick %1$s is here</string>
     <string name="update_text">Tap to see what is new and to update.</string>
+    <string name="updated_title">PipFlick %1$s is installed</string>
+    <string name="updated_text">Tap to go on.</string>
 
     <string name="player_previous">Previous</string>
     <string name="player_previous_chapter">Previous chapter</string>
@@ -69,6 +71,9 @@
     <string name="next_in">Next in %1$d s</string>
     <string name="next_play">Play now</string>
     <string name="next_stay">Not now</string>
+    <string name="lost_title">No connection</string>
+    <string name="lost_text">The film goes on when it is back.</string>
+    <string name="lost_try">Try now</string>
     <string name="sleep_title">Sleep timer</string>
     <string name="sleep_is_on">Sleep timer, on</string>
     <string name="sleep_none">No sleep timer</string>

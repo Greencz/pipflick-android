@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.os.IBinder
@@ -24,6 +25,8 @@ import io.github.greencz.pipflick.home.HomeWork
 import io.github.greencz.pipflick.links.LinkOpener
 import io.github.greencz.pipflick.offline.PlaceSync
 import io.github.greencz.pipflick.phone.AppLock
+import io.github.greencz.pipflick.phone.FullPage
+import io.github.greencz.pipflick.phone.SmallWindow
 import io.github.greencz.pipflick.update.DailyWork
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -55,6 +58,8 @@ class MainActivity : AppCompatActivity() {
     private val permissionRequestHelper: PermissionRequestHelper by inject()
     private val linkOpener: LinkOpener by inject()
     private val appLock: AppLock by inject()
+    val smallWindow by lazy { SmallWindow(this) }
+    val fullPage by lazy { FullPage(this) }
 
     var serviceBinder: RemotePlayerService.ServiceBinder? = null
         private set
@@ -212,8 +217,19 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) fullPage.onFocus()
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        smallWindow.onModeChanged(isInPictureInPictureMode)
+    }
+
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
+        smallWindow.onUserLeaveHint()
         for (fragment in supportFragmentManager.fragments) {
             if (fragment is PlayerFragment && fragment.isVisible) {
                 fragment.onUserLeaveHint()

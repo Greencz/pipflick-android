@@ -158,6 +158,7 @@ class AppUpdate(
             setSize(file.length())
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setInstallReason(PackageManager.INSTALL_REASON_USER)
         }
+        UpdatedReceiver.expect(context)
         val id = installer.createSession(params)
         try {
             installer.openSession(id).use { session ->

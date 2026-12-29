@@ -50,6 +50,8 @@
     <string name="update_channel">Nové verze aplikace</string>
     <string name="update_title">Je tu PipFlick %1$s</string>
     <string name="update_text">Klepnutím zjistíš, co je nového, a aktualizuješ.</string>
+    <string name="updated_title">PipFlick %1$s je nainstalovaný</string>
+    <string name="updated_text">Klepnutím pokračuješ.</string>
 
     <string name="player_previous">Předchozí</string>
     <string name="player_previous_chapter">Předchozí kapitola</string>
@@ -66,6 +68,9 @@
     <string name="next_in">Další za %1$d s</string>
     <string name="next_play">Pustit hned</string>
     <string name="next_stay">Teď ne</string>
+    <string name="lost_title">Bez připojení</string>
+    <string name="lost_text">Až se vrátí, film bude pokračovat.</string>
+    <string name="lost_try">Zkusit hned</string>
     <string name="sleep_title">Časovač spánku</string>
     <string name="sleep_is_on">Časovač spánku, zapnutý</string>
     <string name="sleep_none">Bez časovače</string>

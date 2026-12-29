@@ -68,7 +68,20 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
     }
 
     /** Says that there is a newer version of the app. Whether it could. */
-    fun showUpdate(version: String): Boolean {
+    fun showUpdate(version: String) = showUpdate(
+        context.getString(R.string.update_title, version),
+        context.getString(R.string.update_text),
+        "/phone",
+    )
+
+    /** Android closes the app to install the newer one, so this is the way back. */
+    fun showUpdated(version: String) = showUpdate(
+        context.getString(R.string.updated_title, version),
+        context.getString(R.string.updated_text),
+        "/home",
+    )
+
+    private fun showUpdate(title: String, text: String, route: String): Boolean {
         if (!mayShow()) return false
         val id = "pipflick_AppUpdate"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -78,10 +91,10 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
         val notification = NotificationCompat.Builder(context, id)
             .setSmallIcon(R.drawable.pipflick_badge)
             .setColor(ContextCompat.getColor(context, R.color.pipflick_purple))
-            .setContentTitle(context.getString(R.string.update_title, version))
-            .setContentText(context.getString(R.string.update_text))
+            .setContentTitle(title)
+            .setContentText(text)
             .setAutoCancel(true)
-            .setContentIntent(start(UPDATE_TAG, "open") { putExtra(LinkOpener.EXTRA_ROUTE, "/phone") })
+            .setContentIntent(start(UPDATE_TAG, "open") { putExtra(LinkOpener.EXTRA_ROUTE, route) })
             .build()
         return try {
             manager.notify(UPDATE_TAG, ID, notification)

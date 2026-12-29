@@ -32,6 +32,7 @@ import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -87,7 +88,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
         val id = request["id"] ?: return
         scope.launch {
             val answer = try {
-                val answer = answer(request)
+                val answer = answer(request, reply)
                 buildJsonObject {
                     put("id", id)
                     put("answer", answer)
@@ -103,11 +104,12 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
         }
     }
 
-    private suspend fun answer(request: JsonObject): JsonElement {
+    private suspend fun answer(request: JsonObject, reply: JavaScriptReplyProxy): JsonElement {
         when (request["ask"]?.jsonPrimitive?.contentOrNull) {
             "appState" -> return getAppState()
             "appUpdate" -> return buildJsonObject { put("isAllowed", startUpdate()) }
             "appLock" -> return buildJsonObject { put("isOn", changeLock(requireNotNull(request["isOn"]?.jsonPrimitive?.booleanOrNull))) }
+            "picture" -> onPicture(request, reply)
             "pushState" -> return buildJsonObject {
                 put("isAvailable", registration.isAvailable)
                 put("isAllowed", poster.mayShow())
@@ -128,6 +130,17 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             else -> throw IllegalArgumentException("unknown")
         }
         return JsonNull
+    }
+
+    /** Where the page keeps its picture small, it hears so without asking. */
+    @SuppressLint("RequiresFeature")
+    private fun onPicture(request: JsonObject, reply: JavaScriptReplyProxy) {
+        val width = request["width"]?.jsonPrimitive?.intOrNull ?: 0
+        val height = request["height"]?.jsonPrimitive?.intOrNull ?: 0
+        activity.fullPage.keepScreenOn(request["isPlaying"]?.jsonPrimitive?.booleanOrNull == true)
+        activity.smallWindow.onPicture(width, height) { mode ->
+            reply.postMessage(buildJsonObject { put("window", mode.name.lowercase(Locale.ROOT)) }.toString())
+        }
     }
 
     private suspend fun getAppState(): JsonObject {

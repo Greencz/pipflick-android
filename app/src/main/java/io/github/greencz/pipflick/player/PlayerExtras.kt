@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import io.github.greencz.pipflick.offline.OfflinePlaces
 import io.github.greencz.pipflick.offline.PlaceSync
@@ -37,6 +38,10 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
     private val places: OfflinePlaces by inject()
     private val placeSync: PlaceSync by inject()
     private val timer = SleepTimer(SystemClock::elapsedRealtime)
+    private val connection = LostConnection(SystemClock::elapsedRealtime)
+
+    /** Something that never played may have another problem */
+    private var hasPlayed = false
 
     private val _card = MutableLiveData<PlayerCard?>()
     val card: LiveData<PlayerCard?> get() = _card
@@ -88,6 +93,21 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
         return !isOver && !isRefused
     }
 
+    /**
+     * @return whether the film just waits for the connection. If not, there is something wrong with it.
+     */
+    fun waitsAfter(error: PlaybackException): Boolean {
+        val waits = hasPlayed && viewModel.mediaSourceOrNull !is LocalJellyfinMediaSource &&
+            LostConnection.isMeantBy(error) && connection.onLost()
+        if (waits) look() else connection.onBack()
+        return waits
+    }
+
+    /** The player still knows the film and the place in it */
+    fun tryAgain() {
+        viewModel.playerOrNull?.prepare()
+    }
+
     val goesOnOffline: Boolean get() = places.goesOn
 
     fun rememberGoesOn(isOn: Boolean) = places.rememberGoesOn(isOn)
@@ -112,8 +132,16 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
             next = null
             creditsStart = null
             isRefused = false
+            hasPlayed = false
+            connection.onBack()
             viewModel.viewModelScope.launch { learn(source.item) }
         }
+
+        if (player.playbackState == Player.STATE_READY) {
+            hasPlayed = true
+            connection.onBack()
+        }
+        if (player.playbackState == Player.STATE_IDLE && connection.shouldTry()) tryAgain()
 
         if (player.isPlaying && ++looks % KEEP_EVERY == 0) keepPlace(hasEnded = false, isOver = false)
 
@@ -130,6 +158,7 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
         val following = next
         val showsNext = !isRefused && timer.choice != SleepChoice.EndOfThis && viewModel.goesOnByItself
         _card.value = when {
+            connection.isLost -> PlayerCard.Lost
             sleepsIn != null && sleepsIn in 1..SleepTimer.WARNING && player.isPlaying -> PlayerCard.Sleep(sleepsIn)
             following != null && nextIn != null && showsNext -> PlayerCard.Next(following, nextIn)
             else -> null
@@ -159,6 +188,7 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
 }
 
 sealed interface PlayerCard {
+    data object Lost : PlayerCard
     data class Next(val item: BaseItemDto, val startsIn: Long) : PlayerCard
     data class Sleep(val stopsIn: Long) : PlayerCard
 }

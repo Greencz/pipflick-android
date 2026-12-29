@@ -47,6 +47,7 @@ class ActivityEventHandler(
         when (event) {
             is ActivityEvent.ChangeFullscreen -> {
                 val fullscreenHelper = PlayerFullscreenHelper(window)
+                fullPage.onAsked(event.isFullscreen)
                 if (event.isFullscreen) {
                     requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                     fullscreenHelper.enableFullscreen()
