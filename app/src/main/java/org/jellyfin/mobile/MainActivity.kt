@@ -20,7 +20,10 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
+import io.github.greencz.pipflick.home.HomeWork
 import io.github.greencz.pipflick.links.LinkOpener
+import io.github.greencz.pipflick.phone.AppLock
+import io.github.greencz.pipflick.update.DailyWork
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.events.ActivityEventHandler
@@ -50,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     val chromecast: IChromecast = Chromecast()
     private val permissionRequestHelper: PermissionRequestHelper by inject()
     private val linkOpener: LinkOpener by inject()
+    private val appLock: AppLock by inject()
 
     var serviceBinder: RemotePlayerService.ServiceBinder? = null
         private set
@@ -144,6 +148,8 @@ class MainActivity : AppCompatActivity() {
         // Handle back presses
         onBackPressedDispatcher.addCallback(this, onBackPressed = onBackPressedCallback)
 
+        DailyWork.schedule(this)
+
         // Setup Chromecast
         chromecast.initializePlugin(this)
 
@@ -160,6 +166,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        appLock.onStart(this)
         orientationListener.enable()
     }
 
@@ -214,10 +221,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        appLock.onStop()
+        // What somebody just watched belongs on the home screen
+        HomeWork.start(this)
         orientationListener.disable()
     }
 
     override fun onDestroy() {
+        appLock.onDestroy()
         unbindService(serviceConnection)
         chromecast.destroy()
         super.onDestroy()

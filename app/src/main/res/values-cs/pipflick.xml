@@ -35,4 +35,19 @@
     <string name="notice_not_answered">Tvoje odpověď nedorazila. Otevři PipFlick a zkus to znovu.</string>
 
     <string name="settings_server">Adresa tvého PipFlicku</string>
+
+    <string name="lock_title">Otevřít PipFlick</string>
+    <string name="lock_text">PipFlick je zamčený</string>
+    <string name="lock_open">Odemknout</string>
+
+    <string name="shortcut_continue">Pokračovat: %1$s</string>
+    <string name="shortcut_together">Koukat spolu</string>
+    <string name="shortcut_search">Hledat</string>
+    <string name="widget_name">Pokračovat ve sledování</string>
+    <string name="widget_description">Co máš rozkoukané. Jedním klepnutím pokračuješ.</string>
+    <string name="widget_empty">Zatím nic rozkoukaného. Na co máš náladu?</string>
+
+    <string name="update_channel">Nové verze aplikace</string>
+    <string name="update_title">Je tu PipFlick %1$s</string>
+    <string name="update_text">Klepnutím zjistíš, co je nového, a aktualizuješ.</string>
 </resources>

@@ -21,6 +21,9 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Newer versions come from the server of whoever uses the app. Android asks before it installs one -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -63,6 +66,12 @@
             <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- A link from another app, to watch it together -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
             <!-- Links from any PipFlick, wrapped for this app -->
             <intent-filter>
@@ -132,6 +141,21 @@
         <receiver
             android:name="io.github.greencz.pipflick.notices.NoticeActions"
             android:exported="false" />
+
+        <receiver
+            android:name="io.github.greencz.pipflick.update.UpdateReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="io.github.greencz.pipflick.home.ContinueWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_continue" />
+        </receiver>
 
         <meta-data
             android:name="com.google.android.gms.version"

@@ -1,6 +1,7 @@
 package io.github.greencz.pipflick.links
 
 import android.content.Intent
+import android.net.Uri
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
@@ -43,6 +44,7 @@ class LinkOpener(
         val item = intent.getStringExtra(EXTRA_PLAY)?.toUUIDOrNull()
         val route = intent.getStringExtra(EXTRA_ROUTE)
         val link = if (intent.action == Intent.ACTION_VIEW) PipLink.parse(intent.dataString) else null
+        val shared = if (intent.action == Intent.ACTION_SEND) intent.getStringExtra(Intent.EXTRA_TEXT) else null
         when {
             item != null -> {
                 // A button does not take its notification away by itself
@@ -55,7 +57,19 @@ class LinkOpener(
                 intent.getStringExtra(NoticePoster.EXTRA_TAG)?.let(poster::cancel)
                 show(activity, route)
             }
+            shared != null -> openShared(activity, shared)
+            intent.getBooleanExtra(EXTRA_DOWNLOADS, false) -> events.emit(ActivityEvent.OpenDownloads)
             link != null -> activity.lifecycleScope.launch { open(activity, link) }
+        }
+    }
+
+    /** A link to this app opens. Any other text is something to watch together. */
+    private fun openShared(activity: MainActivity, text: String) {
+        val link = PipLink.parse(text)
+        if (link != null) {
+            activity.lifecycleScope.launch { open(activity, link) }
+        } else {
+            show(activity, "/together?share=${Uri.encode(text.take(MAX_SHARED))}")
         }
     }
 
@@ -119,6 +133,10 @@ class LinkOpener(
         /** A film or an episode to play. */
         const val EXTRA_PLAY = "io.github.greencz.pipflick.PLAY"
 
+        /** The films that are on this phone. */
+        const val EXTRA_DOWNLOADS = "io.github.greencz.pipflick.DOWNLOADS"
+
+        private const val MAX_SHARED = 4000
         private const val TIMEOUT_SECONDS = 6L
     }
 }

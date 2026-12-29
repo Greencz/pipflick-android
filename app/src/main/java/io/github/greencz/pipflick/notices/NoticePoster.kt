@@ -67,6 +67,30 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
         }
     }
 
+    /** Says that there is a newer version of the app. Whether it could. */
+    fun showUpdate(version: String): Boolean {
+        if (!mayShow()) return false
+        val id = "pipflick_AppUpdate"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val name = context.getString(R.string.update_channel)
+            manager.createNotificationChannel(NotificationChannel(id, name, NotificationManager.IMPORTANCE_LOW))
+        }
+        val notification = NotificationCompat.Builder(context, id)
+            .setSmallIcon(R.drawable.pipflick_badge)
+            .setColor(ContextCompat.getColor(context, R.color.pipflick_purple))
+            .setContentTitle(context.getString(R.string.update_title, version))
+            .setContentText(context.getString(R.string.update_text))
+            .setAutoCancel(true)
+            .setContentIntent(start(UPDATE_TAG, "open") { putExtra(LinkOpener.EXTRA_ROUTE, "/phone") })
+            .build()
+        return try {
+            manager.notify(UPDATE_TAG, ID, notification)
+            true
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
     fun cancel(tag: String) = manager.cancel(tag, ID)
 
     /** Takes away what was read on another device. */
@@ -166,6 +190,7 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
         const val EXTRA_NOTICE = "io.github.greencz.pipflick.NOTICE"
         private const val EXTRA_IN_BELL = "pipflick.in_bell"
         private const val ID = 100
+        private const val UPDATE_TAG = "app_update"
 
         /** With other people, who may be waiting. */
         private val SHARED_KINDS = setOf("Group", "Plan", "Chat")

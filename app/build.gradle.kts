@@ -142,6 +142,7 @@ dependencies {
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.biometric)
     coreLibraryDesugaring(libs.androiddesugarlibs)
 
     // Lifecycle

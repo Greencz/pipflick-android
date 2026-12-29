@@ -16,6 +16,7 @@ import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.util.AuthorizationHeaderBuilder
 import timber.log.Timber
 import java.io.IOException
+import java.util.TimeZone
 
 /** What a button of a notification does, without opening the app. Each says whether it worked. */
 class ServerCalls(
@@ -32,9 +33,29 @@ class ServerCalls(
     suspend fun markRead(noticeId: Long) =
         post("/Notifications/Read", buildJsonObject { putJsonArray("Ids") { add(noticeId) } })
 
-    private suspend fun post(path: String, body: JsonObject): Boolean = withContext(Dispatchers.IO) {
+    /** Tells the server where it reaches this phone now. Only while the phone is still in its list. */
+    suspend fun registerPhone(endpoint: String, keys: NoticeStore.Keys) = post(
+        "/Notifications/Devices",
+        buildJsonObject {
+            put("Endpoint", endpoint)
+            put("PublicKey", WebPush.toText(keys.publicPoint))
+            put("Secret", WebPush.toText(keys.secret))
+            put("TimeZone", TimeZone.getDefault().id)
+            put("OnlyIfKnown", true)
+        },
+    )
+
+    /** Null when it did not work. */
+    suspend fun read(path: String): String? = readBytes(path)?.decodeToString()
+
+    suspend fun readBytes(path: String): ByteArray? = call(path) { get() }
+
+    private suspend fun post(path: String, body: JsonObject): Boolean =
+        call(path) { post(body.toString().toRequestBody("application/json".toMediaType())) } != null
+
+    private suspend fun call(path: String, change: Request.Builder.() -> Request.Builder): ByteArray? = withContext(Dispatchers.IO) {
         try {
-            val server = apiClientController.loadSavedServerUser()?.server?.hostname ?: return@withContext false
+            val server = apiClientController.loadSavedServerUser()?.server?.hostname ?: return@withContext null
             val authorization = AuthorizationHeaderBuilder.buildHeader(
                 clientName = apiClient.clientInfo.name,
                 clientVersion = apiClient.clientInfo.version,
@@ -45,15 +66,15 @@ class ServerCalls(
             val request = Request.Builder()
                 .url(server.trimEnd('/') + path)
                 .header("Authorization", authorization)
-                .post(body.toString().toRequestBody("application/json".toMediaType()))
+                .change()
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) Timber.w("The server answered %d", response.code)
-                response.isSuccessful
+                if (response.isSuccessful) response.body?.bytes() ?: ByteArray(0) else null
             }
         } catch (e: IOException) {
             Timber.w(e, "The server did not answer")
-            false
+            null
         }
     }
 }

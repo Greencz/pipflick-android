@@ -38,4 +38,19 @@
     <string name="notice_not_answered">Your answer did not arrive. Open PipFlick and try again.</string>
 
     <string name="settings_server">Address of your PipFlick</string>
+
+    <string name="lock_title">Open PipFlick</string>
+    <string name="lock_text">PipFlick is locked</string>
+    <string name="lock_open">Unlock</string>
+
+    <string name="shortcut_continue">Continue: %1$s</string>
+    <string name="shortcut_together">Watch together</string>
+    <string name="shortcut_search">Search</string>
+    <string name="widget_name">Continue watching</string>
+    <string name="widget_description">What you were watching. One tap goes on with it.</string>
+    <string name="widget_empty">Nothing started yet. What are you in the mood for?</string>
+
+    <string name="update_channel">New versions of the app</string>
+    <string name="update_title">PipFlick %1$s is here</string>
+    <string name="update_text">Tap to see what is new and to update.</string>
 </resources>
