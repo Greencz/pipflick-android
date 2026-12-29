@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
 import android.view.OrientationEventListener
+import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
@@ -153,6 +154,15 @@ class MainActivity : AppCompatActivity() {
 
         // Handle back presses
         onBackPressedDispatcher.addCallback(this, onBackPressed = onBackPressedCallback)
+
+        // What lies below the player or the settings is not read out
+        supportFragmentManager.addOnBackStackChangedListener {
+            val views = supportFragmentManager.fragments.mapNotNull { it.takeIf(Fragment::isAdded)?.view }
+            for (view in views) {
+                view.importantForAccessibility =
+                    if (view === views.last()) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            }
+        }
 
         DailyWork.schedule(this)
         get<PlaceSync>().sendWhatWaits()
