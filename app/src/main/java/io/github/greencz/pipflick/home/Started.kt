@@ -7,6 +7,10 @@ import io.github.greencz.pipflick.notices.ServerCalls
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import org.jellyfin.sdk.model.extensions.ticks
+import org.jellyfin.sdk.model.serializer.toUUIDOrNull
+import java.util.UUID
+import kotlin.time.Duration
 
 /** A film or an episode somebody did not finish. */
 @Serializable
@@ -22,7 +26,10 @@ data class Started(
     @SerialName("UserData") val userData: Progress = Progress(),
 ) {
     @Serializable
-    data class Progress(@SerialName("PlayedPercentage") val percent: Double = 0.0)
+    data class Progress(
+        @SerialName("PlayedPercentage") val percent: Double = 0.0,
+        @SerialName("PlaybackPositionTicks") val ticks: Long = 0,
+    )
 
     val title: String get() = seriesName ?: name
 
@@ -47,6 +54,9 @@ data class Started(
         @Serializable
         private class Answer(@SerialName("Items") val items: List<Started> = emptyList())
 
+        /** Where somebody is in one film or episode. */
+        fun parseProgress(text: String): Progress = json.decodeFromString(text)
+
         fun parse(text: String): List<Started> = json.decodeFromString<Answer>(text).items
     }
 }
@@ -63,6 +73,13 @@ class StartedStore(context: Context, private val calls: ServerCalls) {
         val items = runCatching { Started.parse(text) }.getOrNull() ?: return null
         kept.edit().putString(ITEMS, text).apply()
         return items
+    }
+
+    /** Where to go on, or null from the beginning. Without an answer it is what the server said last. */
+    suspend fun findPlace(id: UUID): Duration? {
+        val progress = calls.read("/UserItems/$id/UserData")?.let { runCatching { Started.parseProgress(it) }.getOrNull() }
+            ?: getKept().find { it.id.toUUIDOrNull() == id }?.userData
+        return progress?.ticks?.takeIf { it > 0 }?.ticks
     }
 
     /** After somebody signed out. */

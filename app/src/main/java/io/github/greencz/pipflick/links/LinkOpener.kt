@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
+import io.github.greencz.pipflick.home.StartedStore
 import io.github.greencz.pipflick.notices.NoticePoster
 import io.github.greencz.pipflick.notices.ServerCalls
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +37,7 @@ class LinkOpener(
     private val events: ActivityEventHandler,
     private val poster: NoticePoster,
     private val calls: ServerCalls,
+    private val started: StartedStore,
     httpClient: OkHttpClient,
 ) {
     private val httpClient = httpClient.newBuilder().callTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS).build()
@@ -51,7 +54,11 @@ class LinkOpener(
                 intent.getStringExtra(NoticePoster.EXTRA_TAG)?.let(poster::cancel)
                 val notice = intent.getLongExtra(NoticePoster.EXTRA_NOTICE, 0)
                 if (notice > 0) activity.lifecycleScope.launch { calls.markRead(notice) }
-                events.emit(ActivityEvent.LaunchNativePlayer(PlayOptions(listOf(item), null, 0, null, null, null, false)))
+                activity.lifecycleScope.launch {
+                    val options = PlayOptions(listOf(item), null, 0, started.findPlace(item), null, null, false)
+                    // They may have left the app meanwhile
+                    activity.withStarted { events.emit(ActivityEvent.LaunchNativePlayer(options)) }
+                }
             }
             route != null -> {
                 intent.getStringExtra(NoticePoster.EXTRA_TAG)?.let(poster::cancel)

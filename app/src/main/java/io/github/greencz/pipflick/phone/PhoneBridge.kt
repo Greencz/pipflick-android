@@ -14,6 +14,7 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import io.github.greencz.pipflick.home.ContinueWidget
 import io.github.greencz.pipflick.notices.NoticePoster
 import io.github.greencz.pipflick.notices.NoticeStore
 import io.github.greencz.pipflick.notices.PushRegistration
@@ -109,6 +110,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             "appState" -> return getAppState()
             "appUpdate" -> return buildJsonObject { put("isAllowed", startUpdate()) }
             "appLock" -> return buildJsonObject { put("isOn", changeLock(requireNotNull(request["isOn"]?.jsonPrimitive?.booleanOrNull))) }
+            "addWidget" -> ContinueWidget.askToAdd(activity)
             "picture" -> onPicture(request, reply)
             "chatMessage" -> onChatMessage(request)
             "pushState" -> return buildJsonObject {
@@ -158,6 +160,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             put("version", BuildConfig.VERSION_NAME)
             put("step", step.name.lowercase(Locale.ROOT))
             put("percent", percent)
+            put("canAddWidget", ContinueWidget.canAsk(activity))
             if (offered == null) put("update", JsonNull) else putJsonObject("update") { putOffered(offered) }
             putJsonObject("lock") {
                 put("isPossible", lock.isPossible(activity))

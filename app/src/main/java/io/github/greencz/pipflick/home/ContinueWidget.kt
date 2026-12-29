@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -27,6 +28,18 @@ class ContinueWidget : AppWidgetProvider() {
 
     /** Somebody made it bigger or smaller. */
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = HomeWork.start(context)
+
+    companion object {
+        /** Not every home screen takes a widget from an app. */
+        fun canAsk(context: Context): Boolean =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
+
+        /** Android asks where it should go. */
+        fun askToAdd(context: Context) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !canAsk(context)) return
+            AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, ContinueWidget::class.java), null, null)
+        }
+    }
 }
 
 /** Brings the widget and the shortcuts up to date. */

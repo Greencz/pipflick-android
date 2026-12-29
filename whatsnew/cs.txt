@@ -1,1 +1,1 @@
-Filmy a díly na cestu: s titulky, se zbývajícím časem, a místo, kde jste skončili, se odešle, až bude telefon zase online. Časovač vypnutí a karta před dalším dílem.
+Společné sledování pokračuje v malém okně, když z aplikace odejdeš, a zprávy ti přijdou i tam. YouTube zabere celou obrazovku. Připojit se v oznámení tě vezme rovnou k filmu. Widget má vlastní tlačítko a pokračuje tam, kde to minule skončilo. Film při výpadku připojení počká, místo aby se zavřel.

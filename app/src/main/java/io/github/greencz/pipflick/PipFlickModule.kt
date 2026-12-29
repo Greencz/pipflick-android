@@ -19,7 +19,7 @@ import org.koin.dsl.module
 /** What PipFlick adds to the app it is built on. */
 val pipFlickModule = module {
     single { OpenRequests() }
-    single { LinkOpener(get(), get(), get(), get(), get(), get()) }
+    single { LinkOpener(get(), get(), get(), get(), get(), get(), get()) }
     single { NoticeStore(androidContext()) }
     single { PushRegistration(androidContext(), get()) }
     single { NoticePoster(androidContext(), get()) }
