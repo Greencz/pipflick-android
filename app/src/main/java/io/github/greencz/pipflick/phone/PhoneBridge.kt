@@ -110,6 +110,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             "appUpdate" -> return buildJsonObject { put("isAllowed", startUpdate()) }
             "appLock" -> return buildJsonObject { put("isOn", changeLock(requireNotNull(request["isOn"]?.jsonPrimitive?.booleanOrNull))) }
             "picture" -> onPicture(request, reply)
+            "chatMessage" -> onChatMessage(request)
             "pushState" -> return buildJsonObject {
                 put("isAvailable", registration.isAvailable)
                 put("isAllowed", poster.mayShow())
@@ -139,8 +140,15 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
         val height = request["height"]?.jsonPrimitive?.intOrNull ?: 0
         activity.fullPage.keepScreenOn(request["isPlaying"]?.jsonPrimitive?.booleanOrNull == true)
         activity.smallWindow.onPicture(width, height) { mode ->
+            if (mode != SmallWindow.Mode.SMALL) poster.cancel(NoticePoster.WATCHING_TAG)
             reply.postMessage(buildJsonObject { put("window", mode.name.lowercase(Locale.ROOT)) }.toString())
         }
+    }
+
+    /** Only where somebody wants to hear of such things at all. */
+    private fun onChatMessage(request: JsonObject) {
+        fun get(name: String) = requireNotNull(request[name]).jsonPrimitive.content
+        if (store.endpoint != null) poster.showMessage(get("groupId"), get("who"), get("text"))
     }
 
     private suspend fun getAppState(): JsonObject {

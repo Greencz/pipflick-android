@@ -57,6 +57,8 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
             .setShowWhen(true)
             .setAutoCancel(true)
             .setSilent(failure != null)
+            // The film is on, so only the first of several messages makes a sound
+            .setOnlyAlertOnce(payload.tag == WATCHING_TAG)
             .setContentIntent(open(payload.tag, notice))
             .addExtras(bundleOf(EXTRA_IN_BELL to payload.isInBell))
         addButtons(builder, payload, notice)
@@ -65,6 +67,12 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
         } catch (_: SecurityException) {
             // Turned off in the settings of Android a moment ago
         }
+    }
+
+    /** Somebody wrote to a group whose picture is in the small window. */
+    fun showMessage(groupId: String, who: String, text: String) {
+        val details = NoticeDetails(targetId = groupId, count = 1, text = text)
+        show(PushPayload(WATCHING_TAG, Notice(kind = "Chat", event = "ChatMessage", who = who, details = details)))
     }
 
     /** Says that there is a newer version of the app. Whether it could. */
@@ -143,7 +151,7 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
         val target = notice.details.targetId ?: return
         fun add(label: Int, action: PendingIntent) = builder.addAction(0, context.getString(label), action)
         when (notice.event) {
-            "GroupInvited", "GroupStarted" -> add(R.string.notice_join, open(payload.tag, notice))
+            "GroupInvited", "GroupStarted" -> add(R.string.notice_join, open(payload.tag, notice, isJoining = true))
             "ChoiceStarted" -> add(R.string.notice_vote, open(payload.tag, notice))
             "ChatMessage" -> {
                 val input = RemoteInput.Builder(NoticeActions.INPUT).setLabel(context.getString(R.string.notice_reply_hint)).build()
@@ -161,9 +169,12 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
         }
     }
 
-    private fun open(tag: String, notice: Notice): PendingIntent = start(tag, "open") {
+    private fun open(tag: String, notice: Notice, isJoining: Boolean = false): PendingIntent = start(tag, if (isJoining) "join" else "open") {
+        // The small window is that group already, and gets large
+        if (tag == WATCHING_TAG) return@start
         // The page there leads on to the right place, marks it as read, and says so when the thing is gone
-        putExtra(LinkOpener.EXTRA_ROUTE, if (notice.id > 0) "/notifications?open=${notice.id}" else "/notificationsettings")
+        val join = if (isJoining) "&join=1" else ""
+        putExtra(LinkOpener.EXTRA_ROUTE, if (notice.id > 0) "/notifications?open=${notice.id}$join" else "/notificationsettings")
         putExtra(EXTRA_TAG, tag)
     }
 
@@ -201,6 +212,9 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
         /** The notification a button belongs to, for whoever opens it. */
         const val EXTRA_TAG = "io.github.greencz.pipflick.TAG"
         const val EXTRA_NOTICE = "io.github.greencz.pipflick.NOTICE"
+
+        /** What somebody wrote while the small window hides the chat. */
+        const val WATCHING_TAG = "watching_chat"
         private const val EXTRA_IN_BELL = "pipflick.in_bell"
         private const val ID = 100
         private const val UPDATE_TAG = "app_update"
