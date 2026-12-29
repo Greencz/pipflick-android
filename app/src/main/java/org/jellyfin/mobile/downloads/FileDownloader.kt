@@ -79,7 +79,8 @@ class FileDownloader(
     }
 
     private fun Response.getContentRange() = when (code) {
-        200 -> requireNotNull(header("Content-Length")).let(ContentRange::fromContentLengthHeader)
+        // Subtitles are made on the way, so nobody knows yet how long they are
+        200 -> header("Content-Length")?.let(ContentRange::fromContentLengthHeader) ?: ContentRange(0, 0, 0)
         206, 416 -> requireNotNull(header("Content-Range")).let(ContentRange::fromContentRangeHeader)
         else -> error("Invalid response code $code")
     }
@@ -120,6 +121,7 @@ class FileDownloader(
     ) {
         val rangeStart = to.statSize
         val response = download(api, from, rangeStart)
+        if (response.code == 416) return response.close() // It is all here
         save(response, to, progressCallback)
     }
 }

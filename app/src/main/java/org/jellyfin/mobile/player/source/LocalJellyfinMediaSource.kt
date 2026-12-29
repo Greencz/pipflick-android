@@ -1,10 +1,11 @@
 package org.jellyfin.mobile.player.source
 
 import android.net.Uri
+import java.util.UUID
+import org.jellyfin.mobile.data.entity.DownloadEntity
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.MediaSourceInfo
 import org.jellyfin.sdk.model.api.PlayMethod
-import java.util.UUID
 
 class LocalJellyfinMediaSource(
     itemId: UUID,
@@ -13,6 +14,8 @@ class LocalJellyfinMediaSource(
     playSessionId: String,
     playbackDetails: PlaybackDetails? = null,
     val remoteFileUri: Uri,
+    val download: DownloadEntity,
+    val subtitleFiles: Map<Int, Uri> = emptyMap(),
 ) : JellyfinMediaSource(itemId, item, sourceInfo, playSessionId, playbackDetails) {
     override val playMethod: PlayMethod = PlayMethod.DIRECT_PLAY
 }

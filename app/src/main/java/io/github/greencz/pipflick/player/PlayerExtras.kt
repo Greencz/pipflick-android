@@ -5,6 +5,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
+import androidx.media3.common.Player
+import io.github.greencz.pipflick.offline.OfflinePlaces
+import io.github.greencz.pipflick.offline.PlaceSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -12,6 +15,7 @@ import kotlinx.coroutines.withContext
 import org.jellyfin.mobile.data.dao.DownloadDao
 import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.mediasegments.MediaSegmentRepository
+import org.jellyfin.mobile.player.source.LocalJellyfinMediaSource
 import org.jellyfin.mobile.utils.extensions.start
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.ApiClientException
@@ -30,6 +34,8 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
     private val apiClient: ApiClient by inject()
     private val downloadDao: DownloadDao by inject()
     private val segments: MediaSegmentRepository by inject()
+    private val places: OfflinePlaces by inject()
+    private val placeSync: PlaceSync by inject()
     private val timer = SleepTimer(SystemClock::elapsedRealtime)
 
     private val _card = MutableLiveData<PlayerCard?>()
@@ -42,6 +48,7 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
     private var next: BaseItemDto? = null
     private var creditsStart: Long? = null
     private var isRefused = false
+    private var looks = 0
 
     /**
      * Looks twice a second, for as long as the player exists
@@ -81,6 +88,22 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
         return !isOver && !isRefused
     }
 
+    val goesOnOffline: Boolean get() = places.goesOn
+
+    fun rememberGoesOn(isOn: Boolean) = places.rememberGoesOn(isOn)
+
+    /**
+     * A film from the phone tells the server nothing while it plays, so the place is kept here and sent later
+     */
+    fun keepPlace(hasEnded: Boolean, isOver: Boolean) {
+        val source = viewModel.mediaSourceOrNull as? LocalJellyfinMediaSource ?: return
+        val player = viewModel.playerOrNull ?: return
+        // Before the film is ready the player says 0, and that would throw the real place away
+        if (!hasEnded && player.playbackState != Player.STATE_READY) return
+        placeSync.keep(source.download, player.currentPosition, source.runTime.inWholeMilliseconds, hasEnded)
+        if (isOver) placeSync.sendSoon()
+    }
+
     private fun look() {
         val player = viewModel.playerOrNull ?: return
         val source = viewModel.mediaSourceOrNull ?: return
@@ -91,6 +114,8 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
             isRefused = false
             viewModel.viewModelScope.launch { learn(source.item) }
         }
+
+        if (player.isPlaying && ++looks % KEEP_EVERY == 0) keepPlace(hasEnded = false, isOver = false)
 
         val sleepsIn = timer.left()
         if (sleepsIn != null) player.volume = timer.volume()
@@ -129,6 +154,7 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
 
     private companion object {
         const val LOOK_EVERY = 500L
+        const val KEEP_EVERY = 10
     }
 }
 

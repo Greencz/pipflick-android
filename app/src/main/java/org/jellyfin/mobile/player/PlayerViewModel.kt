@@ -205,8 +205,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                     userApi.getCurrentUser().content.configuration
                 }
                 autoPlayNextEpisodeEnabled = userConfig?.enableNextEpisodeAutoPlay ?: false
+                extras.rememberGoesOn(autoPlayNextEpisodeEnabled)
             } catch (e: ApiClientException) {
                 Timber.e(e, "Failed to load auto play preference")
+                autoPlayNextEpisodeEnabled = extras.goesOnOffline
             }
         }
 
@@ -478,6 +480,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     private fun reportPlaybackStop() {
+        extras.keepPlace(hasEnded = playerOrNull?.playbackState == Player.STATE_ENDED, isOver = true)
         val mediaSource = mediaSourceOrNull as? RemoteJellyfinMediaSource ?: return
         val player = playerOrNull ?: return
         val hasFinished = player.playbackState == Player.STATE_ENDED

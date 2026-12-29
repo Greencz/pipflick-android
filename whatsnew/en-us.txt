@@ -1,1 +1,1 @@
-The first version: notifications with Reply and Join, links that open here, films to take offline, a widget and a lock.
+Films and episodes to take along: with subtitles, with the time left, and your place is sent when the phone is online again. A sleep timer, and a card before the next episode.

@@ -153,7 +153,11 @@ val applicationModule = module {
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
             .setCacheWriteDataSinkFactory(null)
             .setCacheKeyFactory { spec ->
-                spec.key ?: spec.uri.extractId()
+                // PipFlick: subtitles next to a film on the phone are files, their address says no id
+                spec.key ?: when (spec.uri.scheme) {
+                    "http", "https" -> spec.uri.extractId()
+                    else -> spec.uri.toString()
+                }
             }
     }
 
@@ -184,6 +188,6 @@ val applicationModule = module {
     single(createdAtStart = true) { StorageManager(get(), get()) }
     single { DownloadManager(get(), get(), get(), get(), get()) }
     single { DownloadNotificationManager(get()) }
-    single { DownloadQueue(get(), get(), get(), get(), get(), get()) }
+    single { DownloadQueue(get(), get(), get(), get(), get(), get(), get()) }
     single { FileDownloader(get()) }
 }

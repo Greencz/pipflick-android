@@ -9,6 +9,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
+import io.github.greencz.pipflick.offline.PlaceSync
+import io.github.greencz.pipflick.offline.SubtitleFiles
+import java.util.UUID
+import kotlin.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jellyfin.mobile.data.dao.DownloadDao
@@ -38,8 +42,6 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.component.inject
 import timber.log.Timber
-import java.util.UUID
-import kotlin.time.Duration
 
 class QueueManager(
     private val viewModel: PlayerViewModel,
@@ -49,6 +51,7 @@ class QueueManager(
     private val mediaSourceResolver: MediaSourceResolver by inject()
     private val deviceProfileBuilder: DeviceProfileBuilder by inject()
     private val downloadDao: DownloadDao by inject()
+    private val placeSync: PlaceSync by inject()
     private val deviceProfile = deviceProfileBuilder.getDeviceProfile()
 
     private var currentQueue: List<UUID> = emptyList()
@@ -134,10 +137,17 @@ class QueueManager(
             playSessionId = download.id.toString(),
             playbackDetails = PlaybackDetails(startTime, audioStreamIndex, subtitleStreamIndex),
             remoteFileUri = mainFile.uri,
+            download = download,
+            subtitleFiles = SubtitleFiles.find(files),
         )
-        startTime?.let { duration -> mediaSource.startTime = duration }
-        audioStreamIndex?.let { index -> mediaSource.selectAudioStream(mediaSource.audioStreams[index]) }
-        subtitleStreamIndex?.let { index -> mediaSource.selectSubtitleStream(mediaSource.subtitleStreams[index]) }
+        mediaSource.startTime = startTime ?: placeSync.startOf(download)
+        // PipFlick: these are numbers among all streams of the film, and -1 stands for no subtitles
+        audioStreamIndex?.let { index ->
+            mediaSource.audioStreams.find { it.index == index }?.let(mediaSource::selectAudioStream)
+        }
+        subtitleStreamIndex?.let { index ->
+            mediaSource.selectSubtitleStream(mediaSource.subtitleStreams.find { it.index == index })
+        }
 
         _currentMediaSource.value = mediaSource
 
@@ -326,7 +336,7 @@ class QueueManager(
      */
     @CheckResult
     private fun prepareStreams(source: LocalJellyfinMediaSource): MediaSource {
-        return createDownloadVideoMediaSource(source.id, source.remoteFileUri)
+        return createDownloadVideoMediaSource(source.id, source.remoteFileUri, SubtitleFiles.configure(source))
     }
 
     private fun prepareStreams(source: RemoteJellyfinMediaSource): MediaSource {
@@ -425,13 +435,18 @@ class QueueManager(
     }
 
     @CheckResult
-    private fun createDownloadVideoMediaSource(mediaSourceId: String, fileUri: Uri): MediaSource {
+    private fun createDownloadVideoMediaSource(
+        mediaSourceId: String,
+        fileUri: Uri,
+        subtitles: List<MediaItem.SubtitleConfiguration>,
+    ): MediaSource {
         val factory: MediaSource.Factory = get()
 
         val mediaItem = MediaItem.Builder()
             .setMediaId(mediaSourceId)
             .setUri(fileUri)
             .setCustomCacheKey(fileUri.toString())
+            .setSubtitleConfigurations(subtitles)
             .build()
 
         return factory.createMediaSource(mediaItem)

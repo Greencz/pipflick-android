@@ -22,6 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
 import io.github.greencz.pipflick.home.HomeWork
 import io.github.greencz.pipflick.links.LinkOpener
+import io.github.greencz.pipflick.offline.PlaceSync
 import io.github.greencz.pipflick.phone.AppLock
 import io.github.greencz.pipflick.update.DailyWork
 import kotlinx.coroutines.flow.collectLatest
@@ -149,6 +150,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, onBackPressed = onBackPressedCallback)
 
         DailyWork.schedule(this)
+        get<PlaceSync>().sendWhatWaits()
 
         // Setup Chromecast
         chromecast.initializePlugin(this)

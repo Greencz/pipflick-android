@@ -4,6 +4,10 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
+import io.github.greencz.pipflick.offline.DownloadProgress
+import io.github.greencz.pipflick.offline.FilmFolder
+import io.github.greencz.pipflick.offline.SubtitleFiles
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import okhttp3.OkHttpClient
 import org.jellyfin.mobile.app.ApiClientController
@@ -14,9 +18,11 @@ import org.jellyfin.mobile.data.entity.DownloadFiles
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.imageApi
 import org.jellyfin.sdk.api.client.extensions.libraryApi
+import org.jellyfin.sdk.api.client.extensions.subtitleApi
 import org.jellyfin.sdk.model.api.ImageFormat
 import org.jellyfin.sdk.model.api.ImageType
-import java.io.IOException
+import org.jellyfin.sdk.model.api.MediaStreamType
+import timber.log.Timber
 
 class DownloadQueue(
     private val context: Context,
@@ -24,6 +30,7 @@ class DownloadQueue(
     private val downloadDao: DownloadDao,
     private val downloadNotificationManager: DownloadNotificationManager,
     private val storageManager: StorageManager,
+    private val progress: DownloadProgress,
     okHttpClient: OkHttpClient,
 ) {
     private data class QueuedFile(val file: DownloadFileEntity, val remoteUri: Uri)
@@ -66,7 +73,14 @@ class DownloadQueue(
             )
 
             for (queuedFile in queuedFiles) {
-                download(api, queuedFile, notificationProgressCallback)
+                if (queuedFile.file.type == DownloadFileType.SUBTITLE) {
+                    downloadSubtitles(api, queuedFile)
+                    continue
+                }
+                download(api, queuedFile) { done, total ->
+                    if (queuedFile.file.type == DownloadFileType.ITEM) progress.report(downloadWithFiles.download.id, done, total)
+                    notificationProgressCallback.onProgress(done, total)
+                }
             }
 
             notificationProgressCallback.onEnd()
@@ -84,7 +98,16 @@ class DownloadQueue(
         } catch (e: Exception) {
             downloadDao.update(downloadWithFiles.download.copy(status = DownloadStatus.ERROR))
             throw e
+        } finally {
+            progress.end(downloadWithFiles.download.id)
         }
+    }
+
+    /** The film is worth having without them */
+    private suspend fun downloadSubtitles(api: ApiClient, queuedFile: QueuedFile) = try {
+        download(api, queuedFile, FileDownloader.ProgressCallback.Empty)
+    } catch (e: IOException) {
+        Timber.w(e, "No subtitles for this download")
     }
 
     private suspend fun download(
@@ -96,7 +119,7 @@ class DownloadQueue(
 
         // Verify downloaded files and skip if valid
         if (file.status == DownloadStatus.DOWNLOADED && file.size > 0) {
-            val documentFile = DocumentFile.fromSingleUri(context, file.uri)
+            val documentFile = FilmFolder.fileAt(context, file.uri)
             if (documentFile?.exists() == true && documentFile.length() == file.size) return
         }
 
@@ -116,7 +139,7 @@ class DownloadQueue(
             // Update file record with final size and status
             downloadDao.updateFile(
                 file.copy(
-                    size = DocumentFile.fromSingleUri(context, file.uri)?.length() ?: 0L,
+                    size = FilmFolder.fileAt(context, file.uri)?.length() ?: 0L,
                     status = DownloadStatus.DOWNLOADED,
                 ),
             )
@@ -139,7 +162,9 @@ class DownloadQueue(
             // Add image as first item so it can be shown in UI during downloads
             preparePrimaryImageFile(api, downloadWithFiles, itemLocation)?.let(::add)
 
-            // Add main item second as it is (often) the largest and important file
+            prepareSubtitles(api, downloadWithFiles, itemLocation).let(::addAll)
+
+            // Add main item last as it is (often) the largest and important file
             prepareMainFile(api, downloadWithFiles, itemLocation).let(::add)
         }
     }
@@ -158,6 +183,34 @@ class DownloadQueue(
         ),
         remoteUri = api.libraryApi.getDownloadUrl(downloadWithFiles.download.item.id).toUri()
     )
+
+    private suspend fun prepareSubtitles(
+        api: ApiClient,
+        downloadWithFiles: DownloadFiles,
+        itemLocation: DocumentFile,
+    ): List<QueuedFile> {
+        val source = downloadWithFiles.download.item.mediaSources?.firstOrNull() ?: return emptyList()
+        val streams = source.mediaStreams.orEmpty().filter { it.type == MediaStreamType.SUBTITLE && it.isExternal }
+        return streams.mapNotNull { stream ->
+            val format = SubtitleFiles.formatOf(stream.codec) ?: return@mapNotNull null
+            val fileName = SubtitleFiles.nameFor(stream.index, format)
+            QueuedFile(
+                file = createOrUpdateFile(
+                    filter = { it.type == DownloadFileType.SUBTITLE && it.fileName == fileName },
+                    downloadWithFiles = downloadWithFiles,
+                    itemLocation = itemLocation,
+                    type = DownloadFileType.SUBTITLE,
+                    fileName = fileName,
+                ),
+                remoteUri = api.subtitleApi.getSubtitleUrl(
+                    routeItemId = downloadWithFiles.download.item.id,
+                    routeMediaSourceId = requireNotNull(source.id),
+                    routeIndex = stream.index,
+                    routeFormat = format,
+                ).toUri(),
+            )
+        }
+    }
 
     private suspend fun preparePrimaryImageFile(
         api: ApiClient,

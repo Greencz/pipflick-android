@@ -6,8 +6,10 @@ import android.net.Uri
 import android.os.Environment
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
+import io.github.greencz.pipflick.offline.FilmFolder
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.data.entity.DownloadFiles
+import org.jellyfin.mobile.downloads.DownloadFileType
 import org.jellyfin.mobile.downloads.DownloadStatus
 import timber.log.Timber
 
@@ -18,8 +20,10 @@ class StorageManager(
     val defaultStorageLocation
         get() = Environment.getExternalStorageDirectory().resolve(context.getString(R.string.app_name_short)).toUri()
 
-    fun getStorageLocation() = appPreferences.storageLocation?.toUri()?.let {
-        DocumentFile.fromTreeUri(context, it)
+    /** The folder somebody chose, or the one that belongs to the app */
+    fun getStorageLocation(): DocumentFile? = when (val chosen = appPreferences.storageLocation?.toUri()) {
+        null -> FilmFolder.own(context)
+        else -> DocumentFile.fromTreeUri(context, chosen)
     }
 
     fun isStorageLocationAccessible(): Boolean {
@@ -44,11 +48,13 @@ class StorageManager(
     }
 
     fun verify(download: DownloadFiles): Boolean {
-        if (download.files.isEmpty()) return false
+        // A film without its subtitles still plays
+        val files = download.files.filterNot { it.type == DownloadFileType.SUBTITLE }
+        if (files.none { it.type == DownloadFileType.ITEM }) return false
 
-        for (file in download.files) {
+        for (file in files) {
             if (file.status != DownloadStatus.DOWNLOADED) return false
-            val documentFile = DocumentFile.fromSingleUri(context, file.uri)
+            val documentFile = FilmFolder.fileAt(context, file.uri)
             if (documentFile == null || !documentFile.exists() || documentFile.length() != file.size) {
                 return false
             }

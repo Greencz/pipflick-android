@@ -58,26 +58,13 @@ fun WebViewFragment.requestNoBatteryOptimizations(rootView: CoordinatorLayout) {
 suspend fun MainActivity.requestDownload(itemIds: Collection<UUID>) {
     if (itemIds.isEmpty()) return
 
-    val appPreferences: AppPreferences = get()
     val downloadManager: DownloadManager = get()
-
-    // Show dialog to choose download location for first download
-    if (shouldShowDownloadSettingsDialog()) {
-        showDownloadSettingsDialog()
-    }
-
-    // If no storage location is set the request for choosing a download folder
-    // so we'll cancel the download too
-    if (appPreferences.storageLocation == null) return
 
     // Request permissions to send notifications about download progress
     suspendCancellableCoroutine { continuation ->
         requestPermission("android.permission.POST_NOTIFICATIONS") { permissionsMap ->
-            if (permissionsMap[Manifest.permission.POST_NOTIFICATIONS] == PackageManager.PERMISSION_GRANTED) {
-                continuation.resume(true)
-            } else {
-                continuation.cancel(null)
-            }
+            // A film can also be loaded silently
+            continuation.resume(permissionsMap[Manifest.permission.POST_NOTIFICATIONS] == PackageManager.PERMISSION_GRANTED)
         }
     }
 

@@ -2,12 +2,15 @@ package org.jellyfin.mobile.downloads
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.greencz.pipflick.offline.sortDownloads
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -31,6 +34,7 @@ class DownloadsViewModel : ViewModel(), KoinComponent {
 
     val downloads: StateFlow<List<DownloadFiles>> = downloadDao
         .getAllDownloadsWithFiles()
+        .map(::sortDownloads)
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
 
@@ -43,8 +47,9 @@ class DownloadsViewModel : ViewModel(), KoinComponent {
     fun openDownload(download: DownloadEntity) {
         when (download.item.mediaType) {
             MediaType.VIDEO -> {
+                val queue = queueFrom(download)
                 val playOptions = PlayOptions(
-                    ids = listOf(download.itemId),
+                    ids = queue,
                     mediaSourceId = download.itemId.toString(),
                     startIndex = 0,
                     startPosition = null,
@@ -75,6 +80,18 @@ class DownloadsViewModel : ViewModel(), KoinComponent {
                 }
             }
         }
+    }
+
+    /** The episodes after this one that are on the phone too, so that they go on by themselves */
+    private fun queueFrom(download: DownloadEntity): List<UUID> {
+        val series = download.item.seriesId ?: return listOf(download.itemId)
+        return downloads.value
+            .map { it.download }
+            .filter { it.item.seriesId == series && it.status == DownloadStatus.DOWNLOADED && it.serverId == download.serverId }
+            .sortedWith(compareBy({ it.item.parentIndexNumber }, { it.item.indexNumber }))
+            .map { it.itemId }
+            .dropWhile { it != download.itemId }
+            .ifEmpty { listOf(download.itemId) }
     }
 
     fun download(download: DownloadEntity) {

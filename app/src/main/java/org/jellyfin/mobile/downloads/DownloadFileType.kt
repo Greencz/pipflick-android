@@ -10,4 +10,9 @@ enum class DownloadFileType {
      * The primary image for the item.
      */
     IMAGE_PRIMARY,
+
+    /**
+     * Subtitles in a file of their own.
+     */
+    SUBTITLE,
 }

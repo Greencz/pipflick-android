@@ -2,7 +2,7 @@
 <resources>
     <string name="welcome_title">Vítej v PipFlicku</string>
     <string name="welcome_text">Napiš adresu svého PipFlicku. Zná ji ten, kdo tě pozval.</string>
-    <string name="welcome_invited">Máš pozvánku. Pokračuj a tento PipFlick se otevře.</string>
+    <string name="welcome_invited">Tvůj odkaz vede na tenhle PipFlick. Pokračuj a otevře se.</string>
     <string name="welcome_address">Adresa</string>
     <string name="welcome_continue">Pokračovat</string>
     <string name="welcome_scan">Naskenovat kód</string>
@@ -85,5 +85,20 @@
         <item quantity="few">Zbývají %1$d minuty</item>
         <item quantity="many">Zbývá %1$d minuty</item>
         <item quantity="other">Zbývá %1$d minut</item>
+    </plurals>
+
+    <string name="downloads_free">volno %1$s</string>
+    <string name="downloads_seen">Viděno</string>
+    <plurals name="downloads_count">
+        <item quantity="one">%1$d titul</item>
+        <item quantity="few">%1$d tituly</item>
+        <item quantity="many">%1$d titulu</item>
+        <item quantity="other">%1$d titulů</item>
+    </plurals>
+    <plurals name="downloads_left">
+        <item quantity="one">zbývá %1$d minuta</item>
+        <item quantity="few">zbývají %1$d minuty</item>
+        <item quantity="many">zbývá %1$d minuty</item>
+        <item quantity="other">zbývá %1$d minut</item>
     </plurals>
 </resources>
