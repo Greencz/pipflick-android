@@ -2,6 +2,7 @@ package org.jellyfin.mobile
 
 import android.app.Application
 import android.webkit.WebView
+import io.github.greencz.pipflick.pipFlickModule
 import org.jellyfin.mobile.app.apiModule
 import org.jellyfin.mobile.app.applicationModule
 import org.jellyfin.mobile.data.databaseModule
@@ -35,6 +36,7 @@ class JellyfinApplication : Application() {
                 applicationModule,
                 apiModule,
                 databaseModule,
+                pipFlickModule,
             )
         }
     }

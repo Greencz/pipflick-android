@@ -14,12 +14,12 @@ fun AppTheme(content: @Composable () -> Unit) {
     val colors = remember {
         @Suppress("MagicNumber")
         darkColors(
-            primary = Color(0xFF00A4DC),
-            primaryVariant = Color(0xFF202020),
-            background = Color(0xFF101010),
-            surface = Color(0xFF363636),
+            primary = Color(0xFFA47BFF),
+            primaryVariant = Color(0xFF6A33C9),
+            background = Color(0xFF130C1D),
+            surface = Color(0xFF241A38),
             error = Color(0xFFCF6679),
-            onPrimary = Color.White,
+            onPrimary = Color(0xFF1D0D28),
             onSecondary = Color.White,
             onBackground = Color.White,
             onSurface = Color.White,

@@ -22,7 +22,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import androidx.webkit.WebViewCompat
+import io.github.greencz.pipflick.links.OpenRequests
+import io.github.greencz.pipflick.phone.PhoneBridge
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonPrimitive
 import org.jellyfin.mobile.MainViewModel
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.AppPreferences
@@ -42,9 +48,9 @@ import org.jellyfin.mobile.utils.applyWindowInsetsAsMargins
 import org.jellyfin.mobile.utils.dip
 import org.jellyfin.mobile.utils.extensions.getParcelableCompat
 import org.jellyfin.mobile.utils.extensions.replaceFragment
+import org.jellyfin.mobile.utils.extensions.requireMainActivity
 import org.jellyfin.mobile.utils.fadeIn
 import org.jellyfin.mobile.utils.isOutdated
-import org.jellyfin.mobile.utils.requestNoBatteryOptimizations
 import org.jellyfin.mobile.utils.runOnUiThread
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
@@ -58,10 +64,12 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
     private val nativePlayer: NativePlayer by inject()
     private lateinit var externalPlayer: ExternalPlayer
     private val mediaSegments: MediaSegments by inject()
+    private val openRequests: OpenRequests by inject()
 
     lateinit var server: ServerEntity
         private set
-    private var connected = false
+    private val isConnected = MutableStateFlow(false)
+    private var connected by isConnected::value
     private val timeoutRunnable = Runnable {
         handleError()
     }
@@ -103,7 +111,6 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
                     webViewBinding.loadingContainer.isVisible = false
                     webView.fadeIn()
                 }
-                requestNoBatteryOptimizations(webViewBinding.root)
             }
 
             override fun onErrorReceived() {
@@ -160,10 +167,22 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
             onSelectServer(error = false)
         }
 
+        openRequestedPages(webView)
+
         // Process JS functions called from other components (e.g. the PlayerActivity)
         lifecycleScope.launch {
             for (function in webappFunctionChannel) {
                 webView.evaluateJavascript(function, null)
+            }
+        }
+    }
+
+    /** Links and notifications that arrive while the page is there already. */
+    private fun openRequestedPages(webView: WebView) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            combine(isConnected, openRequests.route) { isConnected, route -> isConnected && route != null }.collectLatest { isReady ->
+                val route = (if (isReady) openRequests.take() else null) ?: return@collectLatest
+                webView.evaluateJavascript("window.location.hash = ${JsonPrimitive("#$route")};", null)
             }
         }
     }
@@ -190,7 +209,11 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         addJavascriptInterface(externalPlayer, "ExternalPlayer")
         addJavascriptInterface(mediaSegments, "MediaSegments")
 
-        loadUrl("${server.hostname.trimEnd('/')}/")
+        PhoneBridge(requireMainActivity(), viewLifecycleOwner.lifecycleScope).attach(this, server.hostname)
+
+        val address = server.hostname.trimEnd('/')
+        val route = openRequests.take()
+        loadUrl(if (route != null) "$address/web/#$route" else "$address/")
         postDelayed(timeoutRunnable, Constants.INITIAL_CONNECTION_TIMEOUT)
         postDelayed(showLoadingContainerRunnable, Constants.SHOW_PROGRESS_BAR_DELAY)
     }

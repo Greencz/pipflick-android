@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Vítej v PipFlicku</string>
+    <string name="welcome_text">Napiš adresu svého PipFlicku. Zná ji ten, kdo tě pozval.</string>
+    <string name="welcome_invited">Máš pozvánku. Pokračuj a tento PipFlick se otevře.</string>
+    <string name="welcome_address">Adresa</string>
+    <string name="welcome_continue">Pokračovat</string>
+    <string name="welcome_scan">Naskenovat kód</string>
+    <string name="welcome_scan_failed">Skener se neotevřel. Kód přečte i fotoaparát v telefonu.</string>
+    <string name="welcome_scan_unknown">Tento kód není z PipFlicku.</string>
+    <string name="welcome_search">Hledat v této síti</string>
+    <string name="welcome_searching">Hledám v této síti…</string>
+    <string name="welcome_nothing_found">V této síti se nic nenašlo.</string>
+    <string name="welcome_used">Použité dříve</string>
+    <string name="welcome_not_found">Na této adrese žádný PipFlick neodpovídá. Zkontroluj ji a zkus to znovu.</string>
+    <string name="offline_title">PipFlick neodpovídá</string>
+    <string name="offline_text">%1$s teď není dostupný. Jakmile bude telefon online, PipFlick to zkusí znovu sám.</string>
+    <string name="offline_again">Zkusit znovu</string>
+    <string name="offline_downloads">Moje stažené</string>
+    <string name="offline_other">Použít jinou adresu</string>
+
+    <string name="link_other_server_title">Jiný PipFlick</string>
+    <string name="link_other_server_message">Tento odkaz patří k %1$s. Používáš %2$s.</string>
+    <string name="link_other_server_stay">Zůstat zde</string>
+    <string name="link_other_server_switch">Přepnout</string>
+
+    <string name="notice_join">Připojit se</string>
+    <string name="notice_vote">Hlasovat</string>
+    <string name="notice_reply">Odpovědět</string>
+    <string name="notice_reply_hint">Napsat skupině</string>
+    <string name="notice_come">Přijdu</string>
+    <string name="notice_stay">Tentokrát ne</string>
+    <string name="notice_play">Přehrát</string>
+    <string name="notice_not_sent">Neodesláno: %1$s</string>
+    <string name="notice_not_answered">Tvoje odpověď nedorazila. Otevři PipFlick a zkus to znovu.</string>
+
+    <string name="settings_server">Adresa tvého PipFlicku</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The texts and colours that PipFlick adds. They are here, so that changes from Jellyfin do not touch them. -->
+<resources>
+    <color name="pipflick_purple">#8b5cf0</color>
+
+    <string name="welcome_title">Welcome to PipFlick</string>
+    <string name="welcome_text">Type the address of your PipFlick. Whoever invited you knows it.</string>
+    <string name="welcome_invited">You are invited. Continue to open this PipFlick.</string>
+    <string name="welcome_address">Address</string>
+    <string name="welcome_continue">Continue</string>
+    <string name="welcome_scan">Scan a code</string>
+    <string name="welcome_scan_failed">The scanner did not open. The camera app of your phone can read the code too.</string>
+    <string name="welcome_scan_unknown">This code is not from PipFlick.</string>
+    <string name="welcome_search">Search this network</string>
+    <string name="welcome_searching">Searching this network…</string>
+    <string name="welcome_nothing_found">Nothing was found on this network.</string>
+    <string name="welcome_used">Used before</string>
+    <string name="welcome_not_found">No PipFlick answers at this address. Check it and try again.</string>
+    <string name="offline_title">PipFlick does not answer</string>
+    <string name="offline_text">%1$s cannot be reached right now. As soon as your phone is online, PipFlick tries again by itself.</string>
+    <string name="offline_again">Try again</string>
+    <string name="offline_downloads">My downloads</string>
+    <string name="offline_other">Use another address</string>
+
+    <string name="link_other_server_title">Another PipFlick</string>
+    <string name="link_other_server_message">This link belongs to %1$s. You are using %2$s.</string>
+    <string name="link_other_server_stay">Stay here</string>
+    <string name="link_other_server_switch">Switch</string>
+
+    <string name="notice_join">Join</string>
+    <string name="notice_vote">Vote</string>
+    <string name="notice_reply">Reply</string>
+    <string name="notice_reply_hint">Write to the group</string>
+    <string name="notice_come">I am coming</string>
+    <string name="notice_stay">Not this time</string>
+    <string name="notice_play">Play</string>
+    <string name="notice_not_sent">Not sent: %1$s</string>
+    <string name="notice_not_answered">Your answer did not arrive. Open PipFlick and try again.</string>
+
+    <string name="settings_server">Address of your PipFlick</string>
+</resources>

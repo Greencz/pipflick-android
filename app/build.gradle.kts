@@ -31,12 +31,14 @@ android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
+        applicationId = "io.github.greencz.pipflick"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionName = project.getVersionName()
         versionCode = getVersionCode(versionName!!)
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+        manifestPlaceholders["linkHost"] = getProperty("link.host") ?: "pipflick.invalid"
     }
 
     signingConfigs {
@@ -122,7 +124,7 @@ android {
     }
 }
 
-base.archivesName.set("jellyfin-android-v${project.getVersionName()}")
+base.archivesName.set("pipflick-android-v${project.getVersionName()}")
 
 dependencies {
     val proprietaryImplementation by configurations
@@ -172,6 +174,7 @@ dependencies {
     implementation(libs.bundles.androidx.media3)
     proprietaryImplementation(libs.androidx.media3.cast)
     proprietaryImplementation(libs.bundles.playservices)
+    proprietaryImplementation(libs.playservices.codescanner)
     implementation(libs.libass.media)
 
     // Room
