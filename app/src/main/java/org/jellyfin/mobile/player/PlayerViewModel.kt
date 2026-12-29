@@ -27,6 +27,7 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.util.EventLogger
+import io.github.greencz.pipflick.player.PlayerExtras
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.factory.AssRenderersFactory
 import kotlinx.coroutines.CoroutineScope
@@ -167,9 +168,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     private var displayPreferences = DisplayPreferences()
     private var autoPlayNextEpisodeEnabled: Boolean = false
+    val goesOnByItself: Boolean get() = autoPlayNextEpisodeEnabled && queueManager.hasNext()
+    val extras = PlayerExtras(this)
 
     init {
         ProcessLifecycleOwner.get().lifecycle.addObserver(lifecycleObserver)
+        extras.start()
 
         // Load display preferences
         viewModelScope.launch {
@@ -762,7 +766,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 }
                 Player.STATE_ENDED -> {
                     reportPlaybackStop()
-                    if (!autoPlayNextEpisodeEnabled || !queueManager.next()) {
+                    if (!extras.mayGoOn() || !autoPlayNextEpisodeEnabled || !queueManager.next()) {
                         releasePlayer()
                     }
                 }

@@ -27,6 +27,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
+import io.github.greencz.pipflick.player.PlayerExtrasView
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.widget.AssSubtitleView
 import kotlinx.coroutines.Job
@@ -75,6 +76,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private val toolbar: Toolbar get() = playerControlsBinding.toolbar
     private val fullscreenSwitcher: ImageButton get() = playerControlsBinding.fullscreenSwitcher
     private var playerMenus: PlayerMenus? = null
+    private var extrasView: PlayerExtrasView? = null
 
     private lateinit var playerFullscreenHelper: PlayerFullscreenHelper
     lateinit var playerLockScreenHelper: PlayerLockScreenHelper
@@ -207,6 +209,12 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         // Create playback menus
         playerMenus = PlayerMenus(this, playerBinding, playerControlsBinding)
+
+        extrasView = PlayerExtrasView(playerBinding.playerCard, playerControlsBinding.sleepButton, viewModel.extras) { isOpen ->
+            suppressControllerAutoHide(isOpen)
+            if (!isOpen) onPopupDismissed()
+        }
+        viewModel.extras.card.observe(viewLifecycleOwner) { card -> extrasView?.show(card) }
 
         // Set controller timeout
         suppressControllerAutoHide(false)
@@ -410,6 +418,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean) {
         playerView.useController = !isInPictureInPictureMode
+        extrasView?.onSmallWindow(isInPictureInPictureMode)
         if (isInPictureInPictureMode) {
             playerMenus?.dismissPlaybackInfo()
             playerLockScreenHelper.hideUnlockButton()
@@ -440,6 +449,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         _playerBinding = null
         _playerControlsBinding = null
         playerMenus = null
+        extrasView = null
     }
 
     override fun onDestroy() {

@@ -50,4 +50,40 @@
     <string name="update_channel">Nové verze aplikace</string>
     <string name="update_title">Je tu PipFlick %1$s</string>
     <string name="update_text">Klepnutím zjistíš, co je nového, a aktualizuješ.</string>
+
+    <string name="player_previous">Předchozí</string>
+    <string name="player_previous_chapter">Předchozí kapitola</string>
+    <string name="player_next_chapter">Další kapitola</string>
+    <string name="player_next">Další</string>
+    <string name="player_lock">Zamknout obrazovku proti dotykům</string>
+    <string name="player_audio">Zvuková stopa</string>
+    <string name="player_subtitles">Titulky</string>
+    <string name="player_speed">Rychlost</string>
+    <string name="player_quality">Kvalita</string>
+    <string name="player_info">O tomto videu</string>
+    <string name="player_fullscreen">Celá obrazovka</string>
+    <string name="menu_item_decoder">Dekódování</string>
+    <string name="next_in">Další za %1$d s</string>
+    <string name="next_play">Pustit hned</string>
+    <string name="next_stay">Teď ne</string>
+    <string name="sleep_title">Časovač spánku</string>
+    <string name="sleep_is_on">Časovač spánku, zapnutý</string>
+    <string name="sleep_none">Bez časovače</string>
+    <string name="sleep_end">Až tohle skončí</string>
+    <string name="sleep_soon">Zastaví se za %1$d s</string>
+    <string name="sleep_soon_text">Ještě se díváš?</string>
+    <string name="sleep_more">Dalších 15 minut</string>
+    <string name="sleep_off">Nezastavovat</string>
+    <plurals name="sleep_after">
+        <item quantity="one">Za %1$d minutu</item>
+        <item quantity="few">Za %1$d minuty</item>
+        <item quantity="many">Za %1$d minuty</item>
+        <item quantity="other">Za %1$d minut</item>
+    </plurals>
+    <plurals name="sleep_left">
+        <item quantity="one">Zbývá %1$d minuta</item>
+        <item quantity="few">Zbývají %1$d minuty</item>
+        <item quantity="many">Zbývá %1$d minuty</item>
+        <item quantity="other">Zbývá %1$d minut</item>
+    </plurals>
 </resources>

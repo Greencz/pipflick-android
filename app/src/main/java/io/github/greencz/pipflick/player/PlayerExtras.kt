@@ -1,0 +1,138 @@
+package io.github.greencz.pipflick.player
+
+import android.os.SystemClock
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import androidx.media3.common.C
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.jellyfin.mobile.data.dao.DownloadDao
+import org.jellyfin.mobile.player.PlayerViewModel
+import org.jellyfin.mobile.player.mediasegments.MediaSegmentRepository
+import org.jellyfin.mobile.utils.extensions.start
+import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.exception.ApiClientException
+import org.jellyfin.sdk.api.client.extensions.userLibraryApi
+import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.MediaSegmentType
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import timber.log.Timber
+import java.util.UUID
+
+/**
+ * What PipFlick adds to the player: the sleep timer and the card that says what comes next.
+ */
+class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
+    private val apiClient: ApiClient by inject()
+    private val downloadDao: DownloadDao by inject()
+    private val segments: MediaSegmentRepository by inject()
+    private val timer = SleepTimer(SystemClock::elapsedRealtime)
+
+    private val _card = MutableLiveData<PlayerCard?>()
+    val card: LiveData<PlayerCard?> get() = _card
+
+    val sleepChoice: SleepChoice get() = timer.choice
+    val sleepLeft: Long? get() = timer.left()
+
+    private var current: UUID? = null
+    private var next: BaseItemDto? = null
+    private var creditsStart: Long? = null
+    private var isRefused = false
+
+    /**
+     * Looks twice a second, for as long as the player exists
+     */
+    fun start() {
+        viewModel.viewModelScope.launch {
+            while (true) {
+                look()
+                delay(LOOK_EVERY)
+            }
+        }
+    }
+
+    fun sleep(choice: SleepChoice) {
+        timer.choose(choice)
+        viewModel.playerOrNull?.volume = 1f
+        look()
+    }
+
+    fun playNext() {
+        _card.value = null
+        viewModel.skipToNext()
+    }
+
+    /** The next one does not start by itself this time */
+    fun stay() {
+        isRefused = true
+        _card.value = null
+    }
+
+    /**
+     * Asked at the end of a film: may the next one start by itself?
+     */
+    fun mayGoOn(): Boolean {
+        val isOver = timer.choice == SleepChoice.EndOfThis
+        if (isOver) timer.choose(SleepChoice.Off)
+        return !isOver && !isRefused
+    }
+
+    private fun look() {
+        val player = viewModel.playerOrNull ?: return
+        val source = viewModel.mediaSourceOrNull ?: return
+        if (source.itemId != current) {
+            current = source.itemId
+            next = null
+            creditsStart = null
+            isRefused = false
+            viewModel.viewModelScope.launch { learn(source.item) }
+        }
+
+        val sleepsIn = timer.left()
+        if (sleepsIn != null) player.volume = timer.volume()
+        if (sleepsIn == 0L) {
+            player.pause()
+            timer.choose(SleepChoice.Off)
+            player.volume = 1f
+        }
+
+        val duration = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+        val nextIn = NextUp.startsIn(player.currentPosition, duration, creditsStart)
+        val following = next
+        val showsNext = !isRefused && timer.choice != SleepChoice.EndOfThis && viewModel.goesOnByItself
+        _card.value = when {
+            sleepsIn != null && sleepsIn in 1..SleepTimer.WARNING && player.isPlaying -> PlayerCard.Sleep(sleepsIn)
+            following != null && nextIn != null && showsNext -> PlayerCard.Next(following, nextIn)
+            else -> null
+        }
+    }
+
+    private suspend fun learn(item: BaseItemDto?) {
+        val asked = current
+        val found = viewModel.queueManager.nextId()?.let { id -> withContext(Dispatchers.IO) { find(id) } }
+        val credits = item?.let { segments.getSegmentsForItem(it) }?.firstOrNull { it.type == MediaSegmentType.OUTRO }
+        if (asked != current) return
+        next = found
+        creditsStart = credits?.start?.inWholeMilliseconds
+    }
+
+    private suspend fun find(id: UUID): BaseItemDto? = downloadDao.getDownloadByItemId(id)?.item ?: try {
+        apiClient.userLibraryApi.getItem(itemId = id).content
+    } catch (e: ApiClientException) {
+        Timber.w(e, "Could not ask what comes next")
+        null
+    }
+
+    private companion object {
+        const val LOOK_EVERY = 500L
+    }
+}
+
+sealed interface PlayerCard {
+    data class Next(val item: BaseItemDto, val startsIn: Long) : PlayerCard
+    data class Sleep(val stopsIn: Long) : PlayerCard
+}

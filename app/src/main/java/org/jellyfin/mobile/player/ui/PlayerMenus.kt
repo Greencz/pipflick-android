@@ -54,14 +54,13 @@ class PlayerMenus(
     private val subtitlesButton: ImageButton by playerControlsBinding::subtitlesButton
     private val speedButton: View by playerControlsBinding::speedButton
     private val qualityButton: View by playerControlsBinding::qualityButton
-    private val decoderButton: View by playerControlsBinding::decoderButton
     private val infoButton: View by playerControlsBinding::infoButton
     private val playbackInfo: TextView by playerBinding::playbackInfo
     private val audioStreamsMenu: PopupMenu = createAudioStreamsMenu()
     private val subtitlesMenu: PopupMenu = createSubtitlesMenu()
     private val speedMenu: PopupMenu = createSpeedMenu()
     private val qualityMenu: PopupMenu = createQualityMenu()
-    private val decoderMenu: PopupMenu = createDecoderMenu()
+    private var decoderType: DecoderType? = null
     private val chapterMarkingContainer: ConstraintLayout by playerControlsBinding::chapterMarkingContainer
     private val exoProgress: DefaultTimeBar by playerControlsBinding::exoProgress
     private val seekBarContainer: View by playerControlsBinding::seekBarContainer
@@ -139,10 +138,6 @@ class PlayerMenus(
             fragment.suppressControllerAutoHide(true)
             qualityMenu.show()
         }
-        decoderButton.setOnClickListener {
-            fragment.suppressControllerAutoHide(true)
-            decoderMenu.show()
-        }
         infoButton.setOnClickListener {
             playbackInfo.isVisible = !playbackInfo.isVisible
         }
@@ -191,11 +186,12 @@ class PlayerMenus(
         val height = videoStream?.height
         val width = videoStream?.width
         when (mediaSource) {
-            is LocalJellyfinMediaSource -> qualityButton.isVisible = false
+            is LocalJellyfinMediaSource -> qualityMenu.menu.clear()
             is RemoteJellyfinMediaSource -> if (height != null && width != null) {
                 buildQualityMenu(qualityMenu.menu, mediaSource.maxStreamingBitrate, width, height)
             }
         }
+        addDecoderChoice(qualityMenu.menu)
 
         val playMethod = context.getString(R.string.playback_info_play_method, mediaSource.playMethod)
         val videoTracksInfo = buildMediaStreamsInfo(
@@ -317,6 +313,11 @@ class PlayerMenus(
 
     private fun createQualityMenu() = PopupMenu(context, qualityButton).apply {
         setOnMenuItemClickListener { item: MenuItem ->
+            if (item.hasSubMenu()) return@setOnMenuItemClickListener false
+            if (item.groupId == DECODER_MENU_GROUP) {
+                fragment.onDecoderSelected(DecoderType.entries[item.itemId - DECODER_ID])
+                return@setOnMenuItemClickListener true
+            }
             val newBitrate = item.itemId.takeUnless { bitrate -> bitrate == 0 }
             fragment.onBitrateChanged(newBitrate) {
                 // Ignore callback - menu will be recreated if bitrate changes
@@ -326,32 +327,21 @@ class PlayerMenus(
         setOnDismissListener(this@PlayerMenus)
     }
 
-    private fun createDecoderMenu() = PopupMenu(context, qualityButton).apply {
-        menu.add(
-            DECODER_MENU_GROUP,
-            DecoderType.HARDWARE.ordinal,
-            Menu.NONE,
-            context.getString(R.string.menu_item_hardware_decoding),
+    private fun addDecoderChoice(menu: Menu) {
+        // A second choice in the same menu, because hardly anybody needs it and the row of buttons is full
+        val choices = menu.addSubMenu(context.getString(R.string.menu_item_decoder))
+        val names = mapOf(
+            DecoderType.HARDWARE to R.string.menu_item_hardware_decoding,
+            DecoderType.SOFTWARE to R.string.menu_item_software_decoding,
         )
-        menu.add(
-            DECODER_MENU_GROUP,
-            DecoderType.SOFTWARE.ordinal,
-            Menu.NONE,
-            context.getString(R.string.menu_item_software_decoding),
-        )
-        menu.setGroupCheckable(DECODER_MENU_GROUP, true, true)
-
-        setOnMenuItemClickListener { clickedItem: MenuItem ->
-            val type = DecoderType.values()[clickedItem.itemId]
-            fragment.onDecoderSelected(type)
-            clickedItem.isChecked = true
-            true
-        }
-        setOnDismissListener(this@PlayerMenus)
+        names.forEach { (type, name) -> choices.add(DECODER_MENU_GROUP, DECODER_ID + type.ordinal, Menu.NONE, context.getString(name)) }
+        choices.setGroupCheckable(DECODER_MENU_GROUP, true, true)
+        decoderType?.let(::updatedSelectedDecoder)
     }
 
     fun updatedSelectedDecoder(type: DecoderType) {
-        decoderMenu.menu.findItem(type.ordinal).isChecked = true
+        decoderType = type
+        qualityMenu.menu.findItem(DECODER_ID + type.ordinal)?.isChecked = true
     }
 
     private fun buildMenuItems(
@@ -429,6 +419,7 @@ class PlayerMenus(
         private const val SPEED_MENU_GROUP = 2
         private const val QUALITY_MENU_GROUP = 3
         private const val DECODER_MENU_GROUP = 4
+        private const val DECODER_ID = -10 // Not 0, that is the quality "auto"
 
         private const val MAX_VIDEO_STREAMS_DISPLAY = 3
         private const val MAX_AUDIO_STREAMS_DISPLAY = 5

@@ -280,6 +280,8 @@ class QueueManager(
 
     fun hasNext(): Boolean = currentQueue.isNotEmpty() && currentQueueIndex < currentQueue.lastIndex
 
+    fun nextId(): UUID? = if (hasNext()) currentQueue[currentQueueIndex + 1] else null
+
     suspend fun previous(): Boolean {
         if (!hasPrevious()) return false
 

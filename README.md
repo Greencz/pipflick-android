@@ -1,97 +1,50 @@
-<h1 align="center">Jellyfin for Android</h1>
-<h3 align="center">Part of the <a href="https://jellyfin.org">Jellyfin Project</a></h3>
+<h1 align="center">PipFlick for Android</h1>
 
----
+<p align="center">The Android app for <a href="https://github.com/Greencz/pipflick">PipFlick</a>: films and series on your own server, watched alone or together.</p>
 
-<p align="center">
-<img alt="Logo Banner" src="https://raw.githubusercontent.com/jellyfin/jellyfin-ux/master/branding/SVG/banner-logo-solid.svg?sanitize=true"/>
-<br/>
-<br/>
-<a href="https://github.com/jellyfin/jellyfin-android">
-<img alt="GPL 2.0 License" src="https://img.shields.io/github/license/jellyfin/jellyfin-android.svg"/>
-</a>
-<a href="https://github.com/jellyfin/jellyfin-android/releases">
-<img alt="Current Release" src="https://img.shields.io/github/release/jellyfin/jellyfin-android.svg"/>
-</a>
-<a href="https://translate.jellyfin.org/projects/jellyfin-android/jellyfin-android/">
-<img alt="Translation Status" src="https://translate.jellyfin.org/widgets/jellyfin-android/-/jellyfin-android/svg-badge.svg"/>
-</a>
-<br/>
-<a href="https://opencollective.com/jellyfin">
-<img alt="Donate" src="https://img.shields.io/opencollective/all/jellyfin.svg?label=backers"/>
-</a>
-<a href="https://features.jellyfin.org">
-<img alt="Feature Requests" src="https://img.shields.io/badge/fider-vote%20on%20features-success.svg"/>
-</a>
-<a href="https://matrix.to/#/+jellyfin:matrix.org">
-<img alt="Chat on Matrix" src="https://img.shields.io/matrix/jellyfin:matrix.org.svg?logo=matrix"/>
-</a>
-<a href="https://www.reddit.com/r/jellyfin/">
-<img alt="Join our Subreddit" src="https://img.shields.io/badge/reddit-r%2Fjellyfin-%23FF5700.svg"/>
-</a>
-<br/>
-<a href="https://play.google.com/store/apps/details?id=org.jellyfin.mobile">
-<img width="153" src="https://jellyfin.org/images/store-icons/google-play.png" alt="Jellyfin on Google Play"/>
-</a>
-<a href="https://www.amazon.com/gp/aw/d/B081RFTTQ9">
-<img width="153" src="https://jellyfin.org/images/store-icons/amazon.png" alt="Jellyfin on Amazon Appstore"/>
-</a>
-<a href="https://f-droid.org/en/packages/org.jellyfin.mobile/">
-<img width="153" src="https://jellyfin.org/images/store-icons/fdroid.png" alt="Jellyfin on F-Droid"/>
-</a>
-<br/>
-<a href="https://repo.jellyfin.org/releases/client/android/">Download archive</a>
-</p>
+PipFlick for Android is a fork of [Jellyfin for Android](https://github.com/jellyfin/jellyfin-android), under the same
+[GPL 2.0 licence](LICENSE.md). It is not made or supported by the Jellyfin project. Thank you to everybody who built it.
 
-Jellyfin Mobile is an Android app that connects to Jellyfin instances and integrates with the [official web client](https://github.com/jellyfin/jellyfin-web).
-We welcome all contributions and pull requests! If you have a larger feature in mind please open an issue so we can discuss the implementation before you start.
-Even though the client is only a web wrapper there are still lots of improvements and bug fixes that can be accomplished with Android and Kotlin knowledge.
+## What it adds
 
-Most of the translations can be found in the [web client](https://translate.jellyfin.org/projects/jellyfin/jellyfin-web) since it's the base for the Android client as well. Translations for the app can also be improved very easily from our [Weblate](https://translate.jellyfin.org/projects/jellyfin-android/jellyfin-android) instance. Look through the following graphic to see if your native language could use some work!
+- **Any PipFlick.** The app asks for the address of your server once. You can change it in the settings.
+- **Messages** about invitations, plans, new episodes, requests and chat, also while the app is closed. Every kind has its
+  own switch in Android. You can answer a chat or say that you are coming right from the message. The server encrypts what
+  it sends, so Google, which carries it, cannot read it.
+- **Links** to invitations, films and plans open in the app.
+- **Sharing.** Share a link to a video from another app and watch it together.
+- **A player** with a sleep timer, the next episode, swipes for brightness and sound, and a small window.
+- **Home screen.** A widget with what you were watching, and shortcuts when you hold the icon.
+- **A lock** with your fingerprint or the PIN of the phone.
+- **Updates from your own server.** Whoever runs the server gives out the app, no store needed.
 
-<a href="https://translate.jellyfin.org/engage/jellyfin-android/">
-<img alt="Detailed Translation Status" src="https://translate.jellyfin.org/widgets/jellyfin-android/-/jellyfin-android/multi-auto.svg"/>
-</a>
+## Build
 
-This client was rewritten from scratch with a fresh git history in July to August 2020, and replaces the old Cordova-based client,
-which can still be found [in the archives](https://github.com/jellyfin-archive/jellyfin-android-original).
+You need the Android SDK and Java 21.
 
-## Build Process
+```sh
+./gradlew assembleProprietaryDebug      # with Chromecast
+./gradlew assembleLibreDebug            # without Chromecast
+./gradlew testProprietaryDebugUnitTest
+```
 
-### Dependencies
+## Give the app to your people
 
-- Android SDK
+`scripts/publish.sh` builds a release and puts it into the folder `phone-app` inside the data folder of a PipFlick server. The
+server then offers it on the page `/web/#/phone`, and phones that have the app hear about the new version within a day.
 
-### Build
+```sh
+export KEYSTORE_FILE=… KEYSTORE_PASSWORD=… SIGNING_KEY_ALIAS=… SIGNING_KEY_PASSWORD=…
+export LINK_HOST=films.example.com      # https links to this host open in the app
+scripts/publish.sh /path/to/pipflick/config/phone-app
+```
 
-1. Clone or download this repository
+- Keep the key. Android accepts an update only when it is signed with the same key as the version before.
+- Raise the version in `gradle.properties` and say what is new in `whatsnew/`, one file per language.
+- Links that start with `pipflick://open?link=` work with any server. Plain https links open in the app only for the one
+  host that the app was built with, because Android checks that the server and the app belong together.
 
-   ```sh
-   git clone https://github.com/jellyfin/jellyfin-android.git
-   cd jellyfin-android
-   ```
+## Where things are
 
-2. Open the project in Android Studio and run it from there or build an APK directly through Gradle:
-
-   ```sh
-   ./gradlew assembleDebug
-   ```
-
-### Deploy to device/emulator
-
-   ```sh
-   ./gradlew installDebug
-   ```
-
-*You can also replace the "Debug" with "Release" to get an optimized release binary.*
-
-## Release Flavors
-
-There are two flavors (variants) of the Jellyfin for Android app:
-
-- The **proprietary** version comes with Google Chromecast support
-- The **libre** version comes without Google Chromecast support
-
-The proprietary version is available on [Google Play](https://play.google.com/store/apps/details?id=org.jellyfin.mobile) and the [Amazon Appstore](https://www.amazon.com/gp/aw/d/B081RFTTQ9), while the libre version is available on [F-Droid](https://f-droid.org/en/packages/org.jellyfin.mobile/).
-Additionally, `beta` releases exist for both flavors, but only the proprietary version is published to a beta track on [Google Play](https://play.google.com/store/apps/details?id=org.jellyfin.mobile).
-If you'd like to test the beta outside of Google Play, you can simply download it from the [GitHub releases](https://github.com/jellyfin/jellyfin-android/releases/latest).
+What belongs to PipFlick is in `app/src/main/java/io/github/greencz/pipflick`. The rest stays close to Jellyfin for Android, so
+that its fixes can be merged.

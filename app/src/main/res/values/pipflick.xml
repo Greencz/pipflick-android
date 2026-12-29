@@ -53,4 +53,36 @@
     <string name="update_channel">New versions of the app</string>
     <string name="update_title">PipFlick %1$s is here</string>
     <string name="update_text">Tap to see what is new and to update.</string>
+
+    <string name="player_previous">Previous</string>
+    <string name="player_previous_chapter">Previous chapter</string>
+    <string name="player_next_chapter">Next chapter</string>
+    <string name="player_next">Next</string>
+    <string name="player_lock">Lock the screen against touches</string>
+    <string name="player_audio">Sound track</string>
+    <string name="player_subtitles">Subtitles</string>
+    <string name="player_speed">Speed</string>
+    <string name="player_quality">Quality</string>
+    <string name="player_info">About this video</string>
+    <string name="player_fullscreen">Full screen</string>
+    <string name="menu_item_decoder">Decoding</string>
+    <string name="next_in">Next in %1$d s</string>
+    <string name="next_play">Play now</string>
+    <string name="next_stay">Not now</string>
+    <string name="sleep_title">Sleep timer</string>
+    <string name="sleep_is_on">Sleep timer, on</string>
+    <string name="sleep_none">No sleep timer</string>
+    <string name="sleep_end">At the end of this</string>
+    <string name="sleep_soon">Stops in %1$d s</string>
+    <string name="sleep_soon_text">Still watching?</string>
+    <string name="sleep_more">15 more minutes</string>
+    <string name="sleep_off">Do not stop</string>
+    <plurals name="sleep_after">
+        <item quantity="one">After %1$d minute</item>
+        <item quantity="other">After %1$d minutes</item>
+    </plurals>
+    <plurals name="sleep_left">
+        <item quantity="one">%1$d minute left</item>
+        <item quantity="other">%1$d minutes left</item>
+    </plurals>
 </resources>
