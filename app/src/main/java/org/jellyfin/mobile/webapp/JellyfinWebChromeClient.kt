@@ -5,25 +5,18 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Message
 import android.util.Log
-import android.view.View
 import android.webkit.ConsoleMessage
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import io.github.greencz.pipflick.phone.FullPage
 import androidx.core.net.toUri
 import androidx.webkit.WebViewClientCompat
 import timber.log.Timber
 
 class JellyfinWebChromeClient(
     private val fileChooserListener: FileChooserListener,
-    private val fullPage: FullPage,
 ) : WebChromeClient() {
-    override fun onShowCustomView(view: View, callback: CustomViewCallback) = fullPage.show(view, callback)
-
-    override fun onHideCustomView() = fullPage.hide()
-
     override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
         val logLevel = when (consoleMessage.messageLevel()) {
             ConsoleMessage.MessageLevel.ERROR -> Log.ERROR

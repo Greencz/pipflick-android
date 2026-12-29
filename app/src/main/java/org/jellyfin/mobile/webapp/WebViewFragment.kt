@@ -202,7 +202,7 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
             return
         }
         webViewClient = jellyfinWebViewClient
-        webChromeClient = JellyfinWebChromeClient(this@WebViewFragment, requireMainActivity().fullPage)
+        webChromeClient = JellyfinWebChromeClient(this@WebViewFragment)
         settings.applyDefault()
         // What a group starts opens here by itself, with nobody touching the phone
         settings.mediaPlaybackRequiresUserGesture = false
