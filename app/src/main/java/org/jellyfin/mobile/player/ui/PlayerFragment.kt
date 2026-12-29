@@ -28,6 +28,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import io.github.greencz.pipflick.player.PlayerExtrasView
+import io.github.greencz.pipflick.subtitles.SubtitleLookStore
+import io.github.greencz.pipflick.subtitles.SubtitleLookView
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.widget.AssSubtitleView
 import kotlinx.coroutines.Job
@@ -64,6 +66,7 @@ import androidx.media3.ui.R as Media3R
 class PlayerFragment : Fragment(), BackPressInterceptor {
     private val appPreferences: AppPreferences by inject()
     private val assHandler: AssHandler by inject()
+    private val looks: SubtitleLookStore by inject()
     private val viewModel: PlayerViewModel by viewModels()
     private var _playerBinding: FragmentPlayerBinding? = null
     private val playerBinding: FragmentPlayerBinding get() = _playerBinding!!
@@ -77,6 +80,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private val fullscreenSwitcher: ImageButton get() = playerControlsBinding.fullscreenSwitcher
     private var playerMenus: PlayerMenus? = null
     private var extrasView: PlayerExtrasView? = null
+    private var lookView: SubtitleLookView? = null
 
     private lateinit var playerFullscreenHelper: PlayerFullscreenHelper
     lateinit var playerLockScreenHelper: PlayerLockScreenHelper
@@ -104,6 +108,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         // Observe ViewModel
         viewModel.player.observe(this) { player ->
             playerView.player = player
+            lookView?.follow(player)
             // Automatically close fragment, unless we're in PiP mode
             if (player == null && !(AndroidVersion.isAtLeastN && requireActivity().isInPictureInPictureMode)) {
                 parentFragmentManager.popBackStack()
@@ -222,7 +227,12 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         // Disable controller animations
         playerView.setControllerAnimationEnabled(false)
 
-        if (appPreferences.exoPlayerDirectPlayAss) {
+        val look = looks.look
+        lookView = SubtitleLookView(requireContext(), look).apply {
+            attach(playerView)
+            follow(viewModel.playerOrNull)
+        }
+        if (appPreferences.exoPlayerDirectPlayAss && !look.isForStyled) {
             playerView.subtitleView?.apply {
                 addView(AssSubtitleView(this.context, assHandler))
             }
@@ -450,6 +460,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         _playerControlsBinding = null
         playerMenus = null
         extrasView = null
+        lookView?.follow(null)
+        lookView = null
     }
 
     override fun onDestroy() {

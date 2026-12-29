@@ -19,6 +19,7 @@ import io.github.greencz.pipflick.notices.NoticePoster
 import io.github.greencz.pipflick.notices.NoticeStore
 import io.github.greencz.pipflick.notices.PushRegistration
 import io.github.greencz.pipflick.notices.WebPush
+import io.github.greencz.pipflick.subtitles.SubtitleLookStore
 import io.github.greencz.pipflick.update.AppUpdate
 import io.github.greencz.pipflick.update.OfferedApp
 import kotlinx.coroutines.CoroutineScope
@@ -62,6 +63,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
     private val registration: PushRegistration by inject()
     private val update: AppUpdate by inject()
     private val lock: AppLock by inject()
+    private val looks: SubtitleLookStore by inject()
 
     @SuppressLint("RequiresFeature")
     fun attach(webView: WebView, server: String) {
@@ -112,6 +114,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             "appLock" -> return buildJsonObject { put("isOn", changeLock(requireNotNull(request["isOn"]?.jsonPrimitive?.booleanOrNull))) }
             "addWidget" -> ContinueWidget.askToAdd(activity)
             "picture" -> onPicture(request, reply)
+            "subtitleLook" -> looks.keep(requireNotNull(request["look"]).jsonObject.toString())
             "chatMessage" -> onChatMessage(request)
             "pushState" -> return buildJsonObject {
                 put("isAvailable", registration.isAvailable)

@@ -20,6 +20,7 @@ import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.TsExtractor
 import androidx.work.WorkManager
 import coil3.ImageLoader
+import io.github.greencz.pipflick.subtitles.SubtitleLookStore
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.kt.withAssMkvSupport
 import io.github.peerless2012.ass.media.parser.AssSubtitleParserFactory
@@ -174,7 +175,8 @@ val applicationModule = module {
         }
 
         val appPreferences: AppPreferences = get()
-        if (appPreferences.exoPlayerDirectPlayAss) {
+        // PipFlick: styled subtitles may get the look that somebody chose
+        if (appPreferences.exoPlayerDirectPlayAss && !get<SubtitleLookStore>().look.isForStyled) {
             val assHandler: AssHandler = get()
             val assSubtitleParserFactory = AssSubtitleParserFactory(assHandler)
             val assExtractorsFactory = extractorsFactory.withAssMkvSupport(assSubtitleParserFactory, assHandler)

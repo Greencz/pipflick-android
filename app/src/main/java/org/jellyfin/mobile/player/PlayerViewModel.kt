@@ -28,6 +28,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.util.EventLogger
 import io.github.greencz.pipflick.player.PlayerExtras
+import io.github.greencz.pipflick.subtitles.SubtitleLookStore
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.factory.AssRenderersFactory
 import kotlinx.coroutines.CoroutineScope
@@ -248,6 +249,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
             else -> DefaultLoadControl()
         }
         val appPreferences: AppPreferences = get()
+        // PipFlick: styled subtitles may get the look that somebody chose
+        val drawsStyled = appPreferences.exoPlayerDirectPlayAss && !get<SubtitleLookStore>().look.isForStyled
         val renderersFactory = DefaultRenderersFactory(getApplication()).apply {
             setEnableDecoderFallback(true) // Fallback only works if initialization fails, not decoding at playback time
             val rendererMode = when {
@@ -281,7 +284,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
                 filteredDecoderList
             }
-        }.let { if (appPreferences.exoPlayerDirectPlayAss) AssRenderersFactory(get(), it) else it }
+        }.let { if (drawsStyled) AssRenderersFactory(get(), it) else it }
         _player.value = ExoPlayer.Builder(getApplication(), renderersFactory, get()).apply {
             setUsePlatformDiagnostics(false)
             setTrackSelector(trackSelector)
@@ -292,7 +295,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         }.build().apply {
             addListener(this@PlayerViewModel)
             applyDefaultAudioAttributes(C.AUDIO_CONTENT_TYPE_MOVIE)
-            if (appPreferences.exoPlayerDirectPlayAss) get<AssHandler>().init(this)
+            if (drawsStyled) get<AssHandler>().init(this)
         }
     }
 

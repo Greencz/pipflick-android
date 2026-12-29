@@ -12,6 +12,7 @@ import io.github.greencz.pipflick.offline.DownloadProgress
 import io.github.greencz.pipflick.offline.OfflinePlaces
 import io.github.greencz.pipflick.offline.PlaceSync
 import io.github.greencz.pipflick.phone.AppLock
+import io.github.greencz.pipflick.subtitles.SubtitleLookStore
 import io.github.greencz.pipflick.update.AppUpdate
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -31,4 +32,5 @@ val pipFlickModule = module {
     single { OfflinePlaces(androidContext()) }
     single { PlaceSync(androidContext(), get(), get()) }
     single { DownloadProgress() }
+    single { SubtitleLookStore(androidContext()) }
 }
