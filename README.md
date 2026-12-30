@@ -15,6 +15,7 @@ PipFlick for Android is a fork of [Jellyfin for Android](https://github.com/jell
 - **Sharing.** Share a link to a video from another app and watch it together.
 - **A player** with a sleep timer, the next episode, swipes for brightness and sound, and a small window.
 - **Home screen.** A widget with what you were watching, and shortcuts when you hold the icon.
+- **Calendar.** A planned movie night goes into the calendar of the phone, without a permission for it.
 - **A lock** with your fingerprint or the PIN of the phone.
 - **Updates from your own server.** Whoever runs the server gives out the app, no store needed.
 

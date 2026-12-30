@@ -1,4 +1,4 @@
-PipFlick se otevírá rychleji a skoro přitom nespotřebuje mobilní data.
-Když byl PipFlick chvíli pryč, aplikace jde sama dál, jakmile je zpátky.
-Film stažený v telefonu hraje dál, i když se spojení vrátí.
-Dlouhé texty v nabídce filmu už nejsou uříznuté.
+Naplánovaný filmový večer si přidáš do kalendáře v telefonu.
+Seznam naplníš přímo na jeho stránce, i filmy, které tu ještě nejsou.
+Zpět v Objevuj ukončí hledání, místo aby stránku opustilo.
+Tvoje nabídka se vejde na obrazovku a „Odhlásit se“ je hned vidět.

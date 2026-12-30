@@ -44,6 +44,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -134,6 +135,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
                 put("isPlaying", playDownload.play(requireNotNull(request["itemId"]).jsonPrimitive.content.toUUID()))
             }
             "addWidget" -> ContinueWidget.askToAdd(activity)
+            "addToCalendar" -> addToCalendar(request)
             "picture" -> onPicture(request, reply)
             "subtitleLook" -> looks.keep(requireNotNull(request["look"]).jsonObject.toString())
             "chatMessage" -> onChatMessage(request)
@@ -171,6 +173,11 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
         }
     }
 
+    private fun addToCalendar(request: JsonObject) {
+        fun get(name: String) = requireNotNull(request[name]).jsonPrimitive
+        PhoneCalendar.add(activity, get("title").content, get("start").long, get("end").long, get("text").content)
+    }
+
     /** Only where somebody wants to hear of such things at all. */
     private fun onChatMessage(request: JsonObject) {
         fun get(name: String) = requireNotNull(request[name]).jsonPrimitive.content
@@ -185,6 +192,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             put("step", step.name.lowercase(Locale.ROOT))
             put("percent", percent)
             put("canAddWidget", ContinueWidget.canAsk(activity))
+            put("canAddToCalendar", true)
             if (offered == null) put("update", JsonNull) else putJsonObject("update") { putOffered(offered) }
             putJsonObject("lock") {
                 put("isPossible", lock.isPossible(activity))

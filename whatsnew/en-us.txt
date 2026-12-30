@@ -1,4 +1,4 @@
-PipFlick opens faster, and hardly uses any mobile data for it.
-When PipFlick was away for a moment, the app goes on by itself as soon as it is back.
-A film from your phone plays on when the connection returns.
-Long words in the menu of a film are no longer cut off.
+Put a planned movie night in the calendar of your phone.
+Fill a list from its own page, also with films that are not here yet.
+Back in Discover ends the search instead of leaving the page.
+Your own menu fits on the screen, and "Sign out" is in sight.
