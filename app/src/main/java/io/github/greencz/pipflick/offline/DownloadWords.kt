@@ -1,6 +1,9 @@
 package io.github.greencz.pipflick.offline
 
 import android.text.format.Formatter
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.MaterialTheme
@@ -11,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.data.entity.DownloadFiles
@@ -23,6 +29,48 @@ fun sortDownloads(downloads: List<DownloadFiles>): List<DownloadFiles> {
     return newest.values
         .sortedByDescending { group -> group.maxOf { it.download.createdAt } }
         .flatMap { group -> group.sortedWith(compareBy({ it.download.item.parentIndexNumber }, { it.download.item.indexNumber })) }
+}
+
+/** Episodes of one series, or a single film with no name above it */
+class DownloadGroup(val seriesName: String?, val downloads: List<DownloadFiles>)
+
+/** For a list that is sorted already */
+fun groupDownloads(downloads: List<DownloadFiles>): List<DownloadGroup> =
+    downloads.groupBy { it.download.item.seriesId ?: it.download.itemId }
+        .values
+        .map { group -> DownloadGroup(group.first().download.item.run { seriesName.takeIf { seriesId != null } }, group) }
+
+/** The name of the series stands above it, so only what is different */
+fun nameInSeries(season: Int?, episode: Int?, name: String?): String {
+    val place = if (season == null || episode == null) null else "S$season:E$episode"
+    return listOfNotNull(place, name).joinToString(" · ")
+}
+
+/** Above the episodes of a series. Held for a moment it chooses all of them. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun SeriesName(group: DownloadGroup, isChoosing: Boolean, onChooseAll: () -> Unit) {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = { if (isChoosing) onChooseAll() },
+                onLongClickLabel = stringResource(R.string.downloads_choose_series),
+                onLongClick = onChooseAll,
+            )
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+            .semantics(mergeDescendants = true) { heading() },
+    ) {
+        Text(text = group.seriesName.orEmpty(), style = MaterialTheme.typography.subtitle1, fontWeight = FontWeight.Bold)
+        Text(
+            text = listOf(
+                pluralStringResource(R.plurals.downloads_episodes, group.downloads.size, group.downloads.size),
+                Formatter.formatShortFileSize(context, group.downloads.sumOf { download -> download.files.sumOf { it.size } }),
+            ).joinToString(" · "),
+            style = MaterialTheme.typography.body2,
+        )
+    }
 }
 
 /** Above the list: how many there are, and how much room is left */

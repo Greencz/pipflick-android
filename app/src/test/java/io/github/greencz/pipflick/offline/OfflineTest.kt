@@ -52,4 +52,9 @@ class OfflineTest : FunSpec({
         progress.end(1)
         progress.all.value shouldBe emptyMap()
     }
+
+    test("an episode does not repeat the name of its series") {
+        nameInSeries(1, 2, "The Fog") shouldBe "S1:E2 · The Fog"
+        nameInSeries(null, null, "Behind the scenes") shouldBe "Behind the scenes"
+    }
 })

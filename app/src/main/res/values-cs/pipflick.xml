@@ -94,6 +94,13 @@
 
     <string name="downloads_free">volno %1$s</string>
     <string name="downloads_seen">Viděno</string>
+    <plurals name="downloads_episodes">
+        <item quantity="one">%d díl</item>
+        <item quantity="few">%d díly</item>
+        <item quantity="many">%d dílu</item>
+        <item quantity="other">%d dílů</item>
+    </plurals>
+    <string name="downloads_choose_series">Vybrat všechny díly</string>
     <plurals name="downloads_count">
         <item quantity="one">%1$d titul</item>
         <item quantity="few">%1$d tituly</item>

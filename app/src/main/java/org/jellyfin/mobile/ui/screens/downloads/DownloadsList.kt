@@ -40,7 +40,10 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.greencz.pipflick.offline.DownloadProgress
 import io.github.greencz.pipflick.offline.OfflinePlaces
+import io.github.greencz.pipflick.offline.SeriesName
 import io.github.greencz.pipflick.offline.SpaceUsed
+import io.github.greencz.pipflick.offline.groupDownloads
+import io.github.greencz.pipflick.offline.nameInSeries
 import io.github.greencz.pipflick.offline.wordsFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -61,26 +64,36 @@ fun DownloadsList(
     contentPadding: PaddingValues = PaddingValues.Zero,
     selection: Set<Long> = emptySet(),
     onToggleSelection: (DownloadEntity) -> Unit = {},
+    onToggleAll: (List<DownloadEntity>) -> Unit = {},
 ) {
     val selectionMode = selection.isNotEmpty()
+    val groups = remember(downloads) { groupDownloads(downloads) }
 
     LazyColumn(
         modifier = modifier,
         contentPadding = contentPadding,
     ) {
         item(key = "space") { SpaceUsed(downloads) }
-        items(
-            downloads,
-            key = { it.download.id },
-        ) { downloadFiles ->
-            DownloadItem(
-                downloadFiles = downloadFiles,
-                onOpen = { onOpen(downloadFiles.download) },
-                onDownload = { onDownload(downloadFiles.download) },
-                onToggleSelection = { onToggleSelection(downloadFiles.download) },
-                isSelected = selection.contains(downloadFiles.download.id),
-                selectionMode = selectionMode,
-            )
+        for (group in groups) {
+            if (group.seriesName != null) {
+                item(key = "series-${group.downloads.first().download.item.seriesId}") {
+                    SeriesName(group, selectionMode) { onToggleAll(group.downloads.map { it.download }) }
+                }
+            }
+            items(
+                group.downloads,
+                key = { it.download.id },
+            ) { downloadFiles ->
+                DownloadItem(
+                    downloadFiles = downloadFiles,
+                    onOpen = { onOpen(downloadFiles.download) },
+                    onDownload = { onDownload(downloadFiles.download) },
+                    onToggleSelection = { onToggleSelection(downloadFiles.download) },
+                    isSelected = selection.contains(downloadFiles.download.id),
+                    selectionMode = selectionMode,
+                    isInSeries = group.seriesName != null,
+                )
+            }
         }
     }
 }
@@ -94,6 +107,7 @@ fun DownloadItem(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     selectionMode: Boolean = false,
+    isInSeries: Boolean = false,
 ) {
     val (download, files) = downloadFiles
     val context = LocalContext.current
@@ -157,7 +171,10 @@ fun DownloadItem(
                 .weight(1f)
                 .padding(start = 16.dp),
         ) {
-            val name = remember(download, context) { download.getDisplayName(context).orEmpty() }
+            val name = remember(download, context) {
+                val item = download.item
+                if (isInSeries) nameInSeries(item.parentIndexNumber, item.indexNumber, item.name) else download.getDisplayName(context).orEmpty()
+            }
             Text(
                 text = name,
                 overflow = TextOverflow.Ellipsis,

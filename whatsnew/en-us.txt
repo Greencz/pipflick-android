@@ -1,3 +1,4 @@
-A Download button on the page of a film. It also shows when the film is already on your phone.
+A Download button on the page of a film. It counts while it loads, and shows when the film is on your phone.
+Take a whole season along: choose the next episodes, the ones you have not seen, or all. You see how big they are first.
 Films start sideways and fill the screen. You can turn that off under This phone.
-The settings of the player use plain words, with everyday things first.
+My downloads keeps the episodes of a series together, and the settings use plain words.

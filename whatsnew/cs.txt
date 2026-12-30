@@ -1,3 +1,4 @@
-Tlačítko Stáhnout přímo na stránce filmu. Ukáže i to, že film už v telefonu máš.
+Tlačítko Stáhnout přímo na stránce filmu. Ukazuje, kolik už je stažené, a pozná, že film v telefonu máš.
+Vezmi si s sebou celou sérii: další díly, jen nezhlédnuté, nebo všechny. Předem vidíš, kolik zaberou místa.
 Filmy se pouštějí na šířku a vyplní obrazovku. Vypneš to v části Tento telefon.
-Nastavení přehrávače mluví srozumitelně a běžné věci jsou nahoře.
+Moje stažené drží díly seriálu pohromadě a nastavení mluví srozumitelně.

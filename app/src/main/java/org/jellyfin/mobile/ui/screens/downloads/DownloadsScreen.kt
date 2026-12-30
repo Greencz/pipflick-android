@@ -234,6 +234,10 @@ fun DownloadsScreen(
                             if (selection.contains(download.id)) selection.remove(download.id)
                             else selection.add(download.id)
                         },
+                        onToggleAll = { all ->
+                            val ids = all.map { it.id }
+                            if (selection.containsAll(ids)) selection.removeAll(ids) else selection.addAll(ids)
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }

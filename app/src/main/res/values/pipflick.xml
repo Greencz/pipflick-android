@@ -93,6 +93,11 @@
 
     <string name="downloads_free">%1$s free</string>
     <string name="downloads_seen">Seen</string>
+    <plurals name="downloads_episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <string name="downloads_choose_series">Choose all episodes</string>
     <plurals name="downloads_count">
         <item quantity="one">%1$d title</item>
         <item quantity="other">%1$d titles</item>

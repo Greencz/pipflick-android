@@ -19,6 +19,7 @@ import io.github.greencz.pipflick.notices.NoticePoster
 import io.github.greencz.pipflick.notices.NoticeStore
 import io.github.greencz.pipflick.notices.PushRegistration
 import io.github.greencz.pipflick.notices.WebPush
+import io.github.greencz.pipflick.offline.DownloadProgress
 import io.github.greencz.pipflick.subtitles.SubtitleLookStore
 import io.github.greencz.pipflick.update.AppUpdate
 import io.github.greencz.pipflick.update.OfferedApp
@@ -33,6 +34,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -41,6 +43,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -70,6 +73,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
     private val lock: AppLock by inject()
     private val looks: SubtitleLookStore by inject()
     private val downloads: DownloadDao by inject()
+    private val progress: DownloadProgress by inject()
 
     @SuppressLint("RequiresFeature")
     fun attach(webView: WebView, server: String) {
@@ -119,6 +123,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             "appUpdate" -> return buildJsonObject { put("isAllowed", startUpdate()) }
             "appLock" -> return buildJsonObject { put("isOn", changeLock(requireNotNull(request["isOn"]?.jsonPrimitive?.booleanOrNull))) }
             "downloadState" -> return getDownloadState(requireNotNull(request["itemId"]).jsonPrimitive.content)
+            "downloads" -> return getDownloads(requireNotNull(request["itemIds"]).jsonArray.map { it.jsonPrimitive.content })
             "addWidget" -> ContinueWidget.askToAdd(activity)
             "picture" -> onPicture(request, reply)
             "subtitleLook" -> looks.keep(requireNotNull(request["look"]).jsonObject.toString())
@@ -188,7 +193,22 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             DownloadStatus.DOWNLOADED -> "downloaded"
             DownloadStatus.ERROR -> "failed"
         }
-        return buildJsonObject { put("state", state) }
+        return buildJsonObject {
+            put("state", state)
+            progress.all.value[download?.id]?.let { put("percent", (it * PERCENT).toInt()) }
+        }
+    }
+
+    /** Which of these are on the phone or on their way, and how much room is left. */
+    private suspend fun getDownloads(itemIds: List<String>): JsonObject = withContext(Dispatchers.IO) {
+        val byId = itemIds.associateBy { it.toUUID() }
+        val taken = byId.keys.chunked(ASKED_AT_ONCE)
+            .flatMap { downloads.getDownloadsByItemIds(it) }
+            .filter { it.status != DownloadStatus.CANCELLED && it.status != DownloadStatus.ERROR }
+        buildJsonObject {
+            putJsonArray("taken") { taken.forEach { add(byId.getValue(it.itemId)) } }
+            put("free", activity.getExternalFilesDir(null)?.usableSpace ?: 0L)
+        }
     }
 
     private fun JsonObjectBuilder.putOffered(offered: OfferedApp) {
@@ -247,5 +267,9 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
 
     private companion object {
         const val NAME = "PipFlickPhone"
+        const val PERCENT = 100
+
+        /** A question to the database may only have so many parts */
+        const val ASKED_AT_ONCE = 500
     }
 }
