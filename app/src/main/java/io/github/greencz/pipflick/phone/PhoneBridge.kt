@@ -20,6 +20,7 @@ import io.github.greencz.pipflick.notices.NoticeStore
 import io.github.greencz.pipflick.notices.PushRegistration
 import io.github.greencz.pipflick.notices.WebPush
 import io.github.greencz.pipflick.offline.DownloadProgress
+import io.github.greencz.pipflick.offline.PlayDownload
 import io.github.greencz.pipflick.subtitles.SubtitleLookStore
 import io.github.greencz.pipflick.update.AppUpdate
 import io.github.greencz.pipflick.update.OfferedApp
@@ -77,6 +78,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
     private val downloads: DownloadDao by inject()
     private val progress: DownloadProgress by inject()
     private val preferences: AppPreferences by inject()
+    private val playDownload: PlayDownload by inject()
 
     @SuppressLint("RequiresFeature")
     fun attach(webView: WebView, server: String) {
@@ -128,6 +130,9 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             "downloadState" -> return getDownloadState(requireNotNull(request["itemId"]).jsonPrimitive.content)
             "downloads" -> return getDownloads(requireNotNull(request["itemIds"]).jsonArray.map { it.jsonPrimitive.content })
             "nextEpisodes" -> preferences.nextEpisodes = requireNotNull(request["count"]).jsonPrimitive.int
+            "playDownload" -> return buildJsonObject {
+                put("isPlaying", playDownload.play(requireNotNull(request["itemId"]).jsonPrimitive.content.toUUID()))
+            }
             "addWidget" -> ContinueWidget.askToAdd(activity)
             "picture" -> onPicture(request, reply)
             "subtitleLook" -> looks.keep(requireNotNull(request["look"]).jsonObject.toString())

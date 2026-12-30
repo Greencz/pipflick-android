@@ -25,6 +25,9 @@ interface DownloadDao {
     @Query("SELECT * FROM download WHERE status = 'QUEUED' OR status = 'DOWNLOADING' ORDER BY created_at ASC")
     fun getQueuedDownloads(): List<DownloadFiles>
 
+    @Query("SELECT * FROM download WHERE status = 'DOWNLOADED'")
+    fun getFinishedDownloads(): List<DownloadEntity>
+
     @Query("SELECT * FROM download WHERE item_id IN (:itemIds)")
     fun getDownloadsByItemIds(itemIds: Collection<UUID>): List<DownloadEntity>
 

@@ -1,4 +1,3 @@
-Když stahuješ seriál, rovnou tam zapneš, aby se další díly stahovaly samy.
-Zpět zavře otevřenou nabídku a už z ní neopustí aplikaci.
-Po odhlášení se ukáže přihlášení do stejného PipFlicku, takže se hned může přihlásit někdo další.
-Dotaz na oznámení už neleží přes otevřenou nabídku a stejné věci se všude jmenují stejně.
+Když vypadne spojení, PipFlick to řekne, a jakmile je zpátky, jde to samo dál. Žádné prázdné stránky.
+Bez spojení pustí tlačítko Přehrát to, co máš stažené, přímo ze stránky filmu.
+Když se PipFlick aktualizuje nebo restartuje, zatímco ho používáš, stránka se sama vrátí.

@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.greencz.pipflick.offline.DownloadNews
 import io.github.greencz.pipflick.offline.OfflinePlaces
+import io.github.greencz.pipflick.offline.PlayDownload
 import io.github.greencz.pipflick.offline.SeenDownloads
 import io.github.greencz.pipflick.offline.sortDownloads
-import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +25,6 @@ import org.jellyfin.mobile.data.entity.DownloadEntity
 import org.jellyfin.mobile.data.entity.DownloadFiles
 import org.jellyfin.mobile.events.ActivityEvent
 import org.jellyfin.mobile.events.ActivityEventHandler
-import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.sdk.model.api.MediaType
 import org.jellyfin.sdk.model.api.UserItemDataDto
 import org.koin.core.component.KoinComponent
@@ -40,6 +39,7 @@ class DownloadsViewModel : ViewModel(), KoinComponent {
     private val places: OfflinePlaces by inject()
     private val seenDownloads: SeenDownloads by inject()
     private val news: DownloadNews by inject()
+    private val playDownload: PlayDownload by inject()
 
     val downloads: StateFlow<List<DownloadFiles>> = downloadDao
         .getAllDownloadsWithFiles()
@@ -71,19 +71,7 @@ class DownloadsViewModel : ViewModel(), KoinComponent {
 
     fun openDownload(download: DownloadEntity) {
         when (download.item.mediaType) {
-            MediaType.VIDEO -> {
-                val queue = queueFrom(download)
-                val playOptions = PlayOptions(
-                    ids = queue,
-                    mediaSourceId = download.itemId.toString(),
-                    startIndex = 0,
-                    startPosition = null,
-                    audioStreamIndex = null,
-                    subtitleStreamIndex = null,
-                    playFromDownloads = true,
-                )
-                activityEventHandler.emit(ActivityEvent.LaunchNativePlayer(playOptions))
-            }
+            MediaType.VIDEO -> playDownload.play(download, downloads.value.map { it.download })
 
             MediaType.AUDIO,
             MediaType.PHOTO,
@@ -105,18 +93,6 @@ class DownloadsViewModel : ViewModel(), KoinComponent {
                 }
             }
         }
-    }
-
-    /** The episodes after this one that are on the phone too, so that they go on by themselves */
-    private fun queueFrom(download: DownloadEntity): List<UUID> {
-        val series = download.item.seriesId ?: return listOf(download.itemId)
-        return downloads.value
-            .map { it.download }
-            .filter { it.item.seriesId == series && it.status == DownloadStatus.DOWNLOADED && it.serverId == download.serverId }
-            .sortedWith(compareBy({ it.item.parentIndexNumber }, { it.item.indexNumber }))
-            .map { it.itemId }
-            .dropWhile { it != download.itemId }
-            .ifEmpty { listOf(download.itemId) }
     }
 
     fun download(download: DownloadEntity) {

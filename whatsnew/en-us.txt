@@ -1,4 +1,3 @@
-When you download a series, you can say right there that the next episodes should come by themselves.
-Back closes an open menu and no longer leaves the app from it.
-Signing out leads to the sign-in page of the same PipFlick, so the next person can sign in straight away.
-The question about notifications no longer lies over an open menu, and the same things have the same names everywhere.
+When the connection goes, PipFlick says so, and goes on by itself as soon as it is back. No more empty pages.
+Without a connection, Play plays what you downloaded, straight from the page of the film.
+When PipFlick is updated or restarted while you use it, the page comes back by itself.

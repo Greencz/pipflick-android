@@ -13,6 +13,7 @@ import io.github.greencz.pipflick.offline.DownloadProgress
 import io.github.greencz.pipflick.offline.NextEpisodes
 import io.github.greencz.pipflick.offline.OfflinePlaces
 import io.github.greencz.pipflick.offline.PlaceSync
+import io.github.greencz.pipflick.offline.PlayDownload
 import io.github.greencz.pipflick.offline.SeenDownloads
 import io.github.greencz.pipflick.phone.AppLock
 import io.github.greencz.pipflick.subtitles.SubtitleLookStore
@@ -35,6 +36,7 @@ val pipFlickModule = module {
     single { OfflinePlaces(androidContext()) }
     single { PlaceSync(androidContext(), get(), get()) }
     single { DownloadProgress() }
+    single { PlayDownload(get(), get()) }
     single { DownloadNews(get()) }
     single { SeenDownloads(get(), get()) }
     single { NextEpisodes(androidContext(), get(), get(), get(), get()) }
