@@ -69,7 +69,7 @@ class NextEpisodes(
             limit = count + SPARE,
         ).content.items
         val next = pickNext(following, episode, count)
-        // Also what they removed or stopped: they did not want it
+        // Also what they stopped: they did not want it
         val known = downloads.getDownloadsByItemIds(next.map { it.id }).filter { it.serverId == serverId }.map { it.itemId }
         val missing = next.filterNot { it.id in known }
         val sizes = missing.map { it.mediaSources?.firstOrNull()?.size ?: 0L }
