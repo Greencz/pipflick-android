@@ -5,6 +5,13 @@
 PipFlick for Android is a fork of [Jellyfin for Android](https://github.com/jellyfin/jellyfin-android), under the same
 [GPL 2.0 licence](LICENSE.md). It is not made or supported by the Jellyfin project. Thank you to everybody who built it.
 
+## Get it
+
+[**Download PipFlick.apk**](https://github.com/Greencz/pipflick-android/releases/latest/download/PipFlick.apk) for Android 6 or newer. It needs a [PipFlick server](https://github.com/Greencz/pipflick), yours or
+that of a friend, and asks for its address when it starts. Your phone asks once whether your browser may install apps.
+
+The PipFlick server gives out the same app on its page `/web/#/phone`, and the updates too.
+
 ## What it adds
 
 - **Any PipFlick.** The app asks for the address of your server once. You can change it in the settings.
@@ -29,7 +36,10 @@ You need the Android SDK and Java 21.
 ./gradlew testProprietaryDebugUnitTest
 ```
 
-## Give the app to your people
+## Give your people an app of your own
+
+You only need this when https links to your server should open in the app, or when you changed something. Phones that have the
+app from here do not take yours as an update, because it is signed with another key: they have to remove it first.
 
 `scripts/publish.sh` builds a release and puts it into the folder `phone-app` inside the data folder of a PipFlick server. The
 server then offers it on the page `/web/#/phone`, and phones that have the app hear about the new version within a day.
@@ -44,6 +54,11 @@ scripts/publish.sh /path/to/pipflick/config/phone-app
 - Raise the version in `gradle.properties` and say what is new in `whatsnew/`, one file per language.
 - Links that start with `pipflick://open?link=` work with any server. Plain https links open in the app only for the one
   host that the app was built with, because Android checks that the server and the app belong together.
+
+## A new release here
+
+Build it with `scripts/publish.sh` and without `LINK_HOST`. The release has two files: `PipFlick.apk`, and `app.json` with
+`"File": "PipFlick.apk"`. Then raise the version and the two checksums in `pipflick/Dockerfile` of the server.
 
 ## Where things are
 
