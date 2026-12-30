@@ -1,1 +1,3 @@
-Watching together goes on in a small window when you leave the app, and messages reach you there. YouTube fills the whole screen. Join in a notification takes you straight to the film. The widget has a button of its own and goes on where you were. A film waits for a lost connection instead of closing. Subtitles of films saved on the phone look the way you set them in PipFlick.
+A Download button on the page of a film. It also shows when the film is already on your phone.
+Films start sideways and fill the screen. You can turn that off under This phone.
+The settings of the player use plain words, with everyday things first.

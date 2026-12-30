@@ -65,6 +65,7 @@ import androidx.media3.ui.R as Media3R
 @Suppress("TooManyFunctions")
 class PlayerFragment : Fragment(), BackPressInterceptor {
     private val appPreferences: AppPreferences by inject()
+    private var hasTurned = false
     private val assHandler: AssHandler by inject()
     private val looks: SubtitleLookStore by inject()
     private val viewModel: PlayerViewModel by viewModels()
@@ -130,8 +131,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             if (mediaSource.selectedVideoStream?.isLandscape == false) {
                 // For portrait videos, immediately enable fullscreen
                 playerFullscreenHelper.enableFullscreen()
-            } else if (appPreferences.exoPlayerStartLandscapeVideoInLandscape) {
-                // Auto-switch to landscape for landscape videos if enabled
+            } else if (appPreferences.exoPlayerStartLandscapeVideoInLandscape && !hasTurned) {
+                // Only the first one, so that whoever turned the picture back does not have to do it again for each episode
+                hasTurned = true
                 requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }
 

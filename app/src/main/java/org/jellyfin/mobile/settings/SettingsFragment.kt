@@ -102,51 +102,18 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
                 activityEventHandler.emit(ActivityEvent.SelectServer)
             }
         }
-        categoryHeader(PREF_CATEGORY_MUSIC_PLAYER) {
-            titleRes = R.string.pref_category_music_player
-        }
-        checkBox(Constants.PREF_MUSIC_NOTIFICATION_ALWAYS_DISMISSIBLE) {
-            titleRes = R.string.pref_music_notification_always_dismissible_title
-            summaryRes = R.string.pref_music_notification_always_dismissible_summary_off
-            summaryOnRes = R.string.pref_music_notification_always_dismissible_summary_on
-        }
         categoryHeader(PREF_CATEGORY_VIDEO_PLAYER) {
             titleRes = R.string.pref_category_video_player
         }
-        val videoPlayerOptions = listOf(
-            SelectionItem(VideoPlayerType.WEB_PLAYER, R.string.video_player_web, R.string.video_player_web_description),
-            SelectionItem(
-                VideoPlayerType.EXO_PLAYER,
-                R.string.video_player_integrated,
-                R.string.video_player_native_description,
-            ),
-            SelectionItem(
-                VideoPlayerType.EXTERNAL_PLAYER,
-                R.string.video_player_external,
-                R.string.video_player_external_description,
-            ),
-        )
-        singleChoice(Constants.PREF_VIDEO_PLAYER_TYPE, videoPlayerOptions) {
-            titleRes = R.string.pref_video_player_type_title
-            initialSelection = VideoPlayerType.EXO_PLAYER
-            defaultOnSelectionChange { selection ->
-                startLandscapeVideoInLandscapePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                swipeGesturesPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                rememberBrightnessPreference.enabled = selection == VideoPlayerType.EXO_PLAYER && swipeGesturesPreference.checked
-                pressSpeedUpPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                backgroundAudioPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                horizontalGesturePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                directPlayAssPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                networkBufferPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                externalPlayerChoicePreference.enabled = selection == VideoPlayerType.EXTERNAL_PLAYER
-            }
-        }
         startLandscapeVideoInLandscapePreference = checkBox(Constants.PREF_EXOPLAYER_START_LANDSCAPE_VIDEO_IN_LANDSCAPE) {
             titleRes = R.string.pref_exoplayer_start_landscape_video_in_landscape
+            summaryRes = R.string.pref_exoplayer_start_landscape_video_in_landscape_summary
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
+            defaultValue = true
         }
         swipeGesturesPreference = checkBox(Constants.PREF_EXOPLAYER_ALLOW_SWIPE_GESTURES) {
             titleRes = R.string.pref_exoplayer_allow_brightness_volume_gesture
+            summaryRes = R.string.pref_exoplayer_allow_brightness_volume_gesture_summary
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
             defaultValue = true
             defaultOnCheckedChange { checked ->
@@ -176,6 +143,82 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             summaryRes = R.string.pref_exoplayer_allow_horizontal_gesture_summary
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
             defaultValue = true
+        }
+        categoryHeader(PREF_CATEGORY_DOWNLOADS) {
+            titleRes = R.string.pref_category_downloads
+        }
+
+        val downloadMethods = listOf(
+            SelectionItem(
+                DownloadMethod.WIFI_ONLY.intValue,
+                R.string.wifi_only,
+                R.string.wifi_only_summary,
+            ),
+            SelectionItem(
+                DownloadMethod.MOBILE_DATA.intValue,
+                R.string.mobile_data,
+                R.string.mobile_data_summary,
+            ),
+            SelectionItem(
+                DownloadMethod.MOBILE_AND_ROAMING.intValue,
+                R.string.mobile_data_and_roaming,
+                R.string.mobile_data_and_roaming_summary,
+            ),
+        )
+        singleChoice(Constants.PREF_DOWNLOAD_METHOD, downloadMethods) {
+            titleRes = R.string.network_title
+            initialSelection = DownloadMethod.DEFAULT.intValue
+        }
+
+        downloadLocationPreference = pref(Constants.PREF_STORAGE_LOCATION) {
+            val location = storageManager.getStorageLocation()
+
+            titleRes = R.string.pref_download_location
+            summary = location?.name ?: getString(R.string.menu_item_none)
+
+            onClick {
+                storageLocationPicker.launch(location?.uri ?: storageManager.defaultStorageLocation)
+                false
+            }
+        }
+        categoryHeader(PREF_CATEGORY_MUSIC_PLAYER) {
+            titleRes = R.string.pref_category_music_player
+        }
+        checkBox(Constants.PREF_MUSIC_NOTIFICATION_ALWAYS_DISMISSIBLE) {
+            titleRes = R.string.pref_music_notification_always_dismissible_title
+            summaryRes = R.string.pref_music_notification_always_dismissible_summary_off
+            summaryOnRes = R.string.pref_music_notification_always_dismissible_summary_on
+        }
+        categoryHeader(PREF_CATEGORY_ADVANCED) {
+            titleRes = R.string.pref_category_advanced
+        }
+        val videoPlayerOptions = listOf(
+            SelectionItem(VideoPlayerType.WEB_PLAYER, R.string.video_player_web, R.string.video_player_web_description),
+            SelectionItem(
+                VideoPlayerType.EXO_PLAYER,
+                R.string.video_player_integrated,
+                R.string.video_player_native_description,
+            ),
+            SelectionItem(
+                VideoPlayerType.EXTERNAL_PLAYER,
+                R.string.video_player_external,
+                R.string.video_player_external_description,
+            ),
+        )
+        singleChoice(Constants.PREF_VIDEO_PLAYER_TYPE, videoPlayerOptions) {
+            titleRes = R.string.pref_video_player_type_title
+            initialSelection = VideoPlayerType.EXO_PLAYER
+            defaultOnSelectionChange { selection ->
+                startLandscapeVideoInLandscapePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                swipeGesturesPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                rememberBrightnessPreference.enabled = selection == VideoPlayerType.EXO_PLAYER && swipeGesturesPreference.checked
+                pressSpeedUpPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                backgroundAudioPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                horizontalGesturePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                directPlayAssPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                networkBufferPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                externalPlayerChoicePreference.enabled = selection == VideoPlayerType.EXTERNAL_PLAYER
+            }
         }
         directPlayAssPreference = checkBox(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS) {
             titleRes = R.string.pref_exoplayer_direct_play_ass
@@ -251,43 +294,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             titleRes = R.string.external_player_app
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXTERNAL_PLAYER
         }
-        categoryHeader(PREF_CATEGORY_DOWNLOADS) {
-            titleRes = R.string.pref_category_downloads
-        }
-
-        val downloadMethods = listOf(
-            SelectionItem(
-                DownloadMethod.WIFI_ONLY.intValue,
-                R.string.wifi_only,
-                R.string.wifi_only_summary,
-            ),
-            SelectionItem(
-                DownloadMethod.MOBILE_DATA.intValue,
-                R.string.mobile_data,
-                R.string.mobile_data_summary,
-            ),
-            SelectionItem(
-                DownloadMethod.MOBILE_AND_ROAMING.intValue,
-                R.string.mobile_data_and_roaming,
-                R.string.mobile_data_and_roaming_summary,
-            ),
-        )
-        singleChoice(Constants.PREF_DOWNLOAD_METHOD, downloadMethods) {
-            titleRes = R.string.network_title
-            initialSelection = DownloadMethod.DEFAULT.intValue
-        }
-
-        downloadLocationPreference = pref(Constants.PREF_STORAGE_LOCATION) {
-            val location = storageManager.getStorageLocation()
-
-            titleRes = R.string.pref_download_location
-            summary = location?.name ?: getString(R.string.menu_item_none)
-
-            onClick {
-                storageLocationPicker.launch(location?.uri ?: storageManager.defaultStorageLocation)
-                false
-            }
-        }
     }
 
     companion object {
@@ -295,5 +301,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         const val PREF_CATEGORY_MUSIC_PLAYER = "pref_category_music"
         const val PREF_CATEGORY_VIDEO_PLAYER = "pref_category_video"
         const val PREF_CATEGORY_DOWNLOADS = "pref_category_downloads"
+        const val PREF_CATEGORY_ADVANCED = "pref_category_advanced"
     }
 }

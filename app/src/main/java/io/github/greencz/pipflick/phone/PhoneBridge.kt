@@ -23,9 +23,11 @@ import io.github.greencz.pipflick.subtitles.SubtitleLookStore
 import io.github.greencz.pipflick.update.AppUpdate
 import io.github.greencz.pipflick.update.OfferedApp
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -44,7 +46,10 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.MainActivity
+import org.jellyfin.mobile.data.dao.DownloadDao
+import org.jellyfin.mobile.downloads.DownloadStatus
 import org.jellyfin.mobile.utils.requestPermission
+import org.jellyfin.sdk.model.serializer.toUUID
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import timber.log.Timber
@@ -64,6 +69,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
     private val update: AppUpdate by inject()
     private val lock: AppLock by inject()
     private val looks: SubtitleLookStore by inject()
+    private val downloads: DownloadDao by inject()
 
     @SuppressLint("RequiresFeature")
     fun attach(webView: WebView, server: String) {
@@ -112,6 +118,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             "appState" -> return getAppState()
             "appUpdate" -> return buildJsonObject { put("isAllowed", startUpdate()) }
             "appLock" -> return buildJsonObject { put("isOn", changeLock(requireNotNull(request["isOn"]?.jsonPrimitive?.booleanOrNull))) }
+            "downloadState" -> return getDownloadState(requireNotNull(request["itemId"]).jsonPrimitive.content)
             "addWidget" -> ContinueWidget.askToAdd(activity)
             "picture" -> onPicture(request, reply)
             "subtitleLook" -> looks.keep(requireNotNull(request["look"]).jsonObject.toString())
@@ -170,6 +177,18 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
                 put("isOn", lock.isOn)
             }
         }
+    }
+
+    private suspend fun getDownloadState(itemId: String): JsonObject {
+        val download = withContext(Dispatchers.IO) { downloads.getDownloadByItemId(itemId.toUUID()) }
+        val state = when (download?.status) {
+            null, DownloadStatus.CANCELLED -> "none"
+            DownloadStatus.QUEUED -> "queued"
+            DownloadStatus.DOWNLOADING -> "downloading"
+            DownloadStatus.DOWNLOADED -> "downloaded"
+            DownloadStatus.ERROR -> "failed"
+        }
+        return buildJsonObject { put("state", state) }
     }
 
     private fun JsonObjectBuilder.putOffered(offered: OfferedApp) {
