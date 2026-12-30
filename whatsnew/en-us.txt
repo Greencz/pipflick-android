@@ -1,3 +1,4 @@
-When the connection goes, PipFlick says so, and goes on by itself as soon as it is back. No more empty pages.
-Without a connection, Play plays what you downloaded, straight from the page of the film.
-When PipFlick is updated or restarted while you use it, the page comes back by itself.
+Hold a poster for what you can do with it: mark it as watched, add it to favorites, download it, or take it off Continue Watching, with Undo.
+A trailer that only plays on YouTube says so, and opens there with one press.
+Your own picture is chosen with Android's photo picker, and shows everywhere at once.
+Choosing several films has a clear bar at the top, and Back leaves it.

@@ -1,3 +1,4 @@
-Když vypadne spojení, PipFlick to řekne, a jakmile je zpátky, jde to samo dál. Žádné prázdné stránky.
-Bez spojení pustí tlačítko Přehrát to, co máš stažené, přímo ze stránky filmu.
-Když se PipFlick aktualizuje nebo restartuje, zatímco ho používáš, stránka se sama vrátí.
+Podrž plakát a uvidíš, co s ním jde dělat: označit jako zhlédnuté, přidat do oblíbených, stáhnout, nebo vyřadit z Pokračovat ve sledování, i s možností Vrátit.
+Upoutávka, která jde přehrát jen na YouTube, to řekne a jedním klepnutím se tam otevře.
+Vlastní obrázek se vybírá v přehledu fotek Androidu a hned je vidět všude.
+Vybírání více filmů má nahoře přehlednou lištu a Zpět ho ukončí.

@@ -10,6 +10,8 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.core.net.toUri
 import androidx.webkit.WebViewClientCompat
 import timber.log.Timber
@@ -73,6 +75,14 @@ class JellyfinWebChromeClient(
     ): Boolean {
         if (fileChooserParams == null) {
             filePathCallback.onReceiveValue(null)
+            return true
+        }
+
+        // PipFlick: for a picture everybody knows the way through their photos, not through all files
+        val wanted = fileChooserParams.acceptTypes.filter(String::isNotBlank)
+        if (wanted.isNotEmpty() && wanted.all { it.startsWith("image/") }) {
+            val pictures = PickVisualMedia().createIntent(webView.context, PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+            fileChooserListener.onShowFileChooser(pictures, filePathCallback)
             return true
         }
 
