@@ -60,6 +60,7 @@ fun DownloadsScreen(
     onBackPressed: () -> Unit = {},
 ) {
     val downloads by viewModel.downloads.collectAsState()
+    val seen by viewModel.seen.collectAsState()
     val storageLocation by viewModel.storageLocation.collectAsState()
     val storageLocationAccessible by viewModel.storageLocationAccessible.collectAsState()
     val selection = remember { mutableStateSetOf<Long>() }
@@ -133,7 +134,7 @@ fun DownloadsScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Close,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(R.string.downloads_choose_none),
                                 )
                             }
                         } else {
@@ -142,7 +143,7 @@ fun DownloadsScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(R.string.back),
                                 )
                             }
                         }
@@ -159,7 +160,7 @@ fun DownloadsScreen(
                                 IconButton(onClick = { showDeleteConfirm = true }) {
                                     Icon(
                                         imageVector = Icons.Outlined.Delete,
-                                        contentDescription = null,
+                                        contentDescription = stringResource(R.string.downloads_remove),
                                     )
                                 }
 
@@ -167,7 +168,7 @@ fun DownloadsScreen(
                                     IconButton(onClick = { showMenu = true }) {
                                         Icon(
                                             imageVector = Icons.Outlined.MoreVert,
-                                            contentDescription = null,
+                                            contentDescription = stringResource(R.string.downloads_more),
                                         )
                                     }
                                     DropdownMenu(
@@ -230,6 +231,11 @@ fun DownloadsScreen(
                         onOpen = { viewModel.openDownload(it) },
                         onDownload = { viewModel.download(it) },
                         selection = selection,
+                        seen = seen,
+                        onRemoveSeen = {
+                            selection.addAll(seen)
+                            showDeleteConfirm = true
+                        },
                         onToggleSelection = { download ->
                             if (selection.contains(download.id)) selection.remove(download.id)
                             else selection.add(download.id)

@@ -2,6 +2,7 @@ package org.jellyfin.mobile.downloads
 
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import io.github.greencz.pipflick.offline.DownloadRefusedException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -53,7 +54,11 @@ class FileDownloader(
         if (response.code == 416 && rangeStart != null && rangeStart >= response.getContentRange().total) return response
 
         // Throw for other unsuccessful responses
-        if (!response.isSuccessful) throw IOException("Unexpected response $response")
+        if (!response.isSuccessful) {
+            response.close()
+            if (DownloadRefusedException.isRefusal(response.code)) throw DownloadRefusedException(response.code)
+            throw IOException("Unexpected response $response")
+        }
 
         return response
     }

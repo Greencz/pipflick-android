@@ -169,7 +169,7 @@
         <item quantity="one">Do you want to remove \"%2$s\" from your downloads?</item>
         <item quantity="other">Do you want to remove these %1$d downloads?</item>
     </plurals>
-    <string name="download_incomplete">Download incomplete</string>
+    <string name="download_incomplete">Not finished. Tap to try again.</string>
     <string name="download_settings_dialog_title">Where should films go?</string>
     <string name="download_settings_dialog_message">Choose a folder for your downloads. They only use Wi-Fi, unless you change that in the settings.</string>
     <string name="select_folder">Select folder</string>

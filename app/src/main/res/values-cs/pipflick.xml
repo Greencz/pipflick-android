@@ -113,4 +113,27 @@
         <item quantity="many">zbývá %1$d minuty</item>
         <item quantity="other">zbývá %1$d minut</item>
     </plurals>
+
+    <string name="back">Zpět</string>
+    <string name="player_fullscreen_leave">Zavřít celou obrazovku</string>
+    <string name="downloads_remove">Odstranit</string>
+    <string name="downloads_more">Více</string>
+    <string name="downloads_choose_none">Zrušit výběr</string>
+    <plurals name="downloads_seen_offer">
+        <item quantity="one">%1$d titul už máš zhlédnutý. Zabírá %2$s.</item>
+        <item quantity="few">%1$d tituly už máš zhlédnuté. Zabírají %2$s.</item>
+        <item quantity="many">%1$d titulu už máš zhlédnuto. Zabírá %2$s.</item>
+        <item quantity="other">%1$d titulů už máš zhlédnutých. Zabírají %2$s.</item>
+    </plurals>
+    <string name="downloads_ready">Připraveno i bez připojení</string>
+    <plurals name="downloads_ready_count">
+        <item quantity="one">%d titul je v telefonu</item>
+        <item quantity="few">%d tituly jsou v telefonu</item>
+        <item quantity="many">%d titulu je v telefonu</item>
+        <item quantity="other">%d titulů je v telefonu</item>
+    </plurals>
+    <string name="downloads_failed">%1$s se nepodařilo stáhnout</string>
+    <string name="downloads_failed_full">Telefon je plný. Uvolni místo a klepni na titul v části Moje stažené.</string>
+    <string name="downloads_failed_refused">Tvůj PipFlick ho už nemá, nebo ho nesmíš stahovat.</string>
+    <string name="downloads_failed_text">Zkus to znovu klepnutím v části Moje stažené.</string>
 </resources>

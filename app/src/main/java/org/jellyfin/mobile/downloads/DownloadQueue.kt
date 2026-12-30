@@ -4,9 +4,12 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
+import io.github.greencz.pipflick.offline.DownloadNews
 import io.github.greencz.pipflick.offline.DownloadProgress
+import io.github.greencz.pipflick.offline.DownloadRefusedException
 import io.github.greencz.pipflick.offline.FilmFolder
 import io.github.greencz.pipflick.offline.SubtitleFiles
+import io.github.greencz.pipflick.offline.isPhoneFull
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import okhttp3.OkHttpClient
@@ -31,6 +34,7 @@ class DownloadQueue(
     private val downloadNotificationManager: DownloadNotificationManager,
     private val storageManager: StorageManager,
     private val progress: DownloadProgress,
+    private val news: DownloadNews,
     okHttpClient: OkHttpClient,
 ) {
     private data class QueuedFile(val file: DownloadFileEntity, val remoteUri: Uri)
@@ -63,28 +67,29 @@ class DownloadQueue(
         // Mark as downloading
         downloadDao.update(downloadWithFiles.download.copy(status = DownloadStatus.DOWNLOADING))
         val api = apiClientController.getApiClient(downloadWithFiles.download.serverId, downloadWithFiles.download.userId)
+        val name = downloadWithFiles.download.getDisplayName(context).orEmpty()
 
         try {
             val queuedFiles = prepareFiles(api, downloadWithFiles)
 
             val notificationProgressCallback = downloadNotificationManager.downloadFile(
                 downloadWithFiles.download.id,
-                downloadWithFiles.download.getDisplayName(context).orEmpty(),
+                name,
             )
 
             for (queuedFile in queuedFiles) {
-                if (queuedFile.file.type == DownloadFileType.SUBTITLE) {
-                    downloadSubtitles(api, queuedFile)
+                if (queuedFile.file.type != DownloadFileType.ITEM) {
+                    downloadExtra(api, queuedFile)
                     continue
                 }
                 download(api, queuedFile) { done, total ->
-                    if (queuedFile.file.type == DownloadFileType.ITEM) progress.report(downloadWithFiles.download.id, done, total)
+                    progress.report(downloadWithFiles.download.id, done, total)
                     notificationProgressCallback.onProgress(done, total)
                 }
             }
 
-            notificationProgressCallback.onEnd()
             downloadDao.update(downloadWithFiles.download.copy(status = DownloadStatus.DOWNLOADED))
+            news.sayReady(name)
         } catch (e: CancellationException) {
             // The download could've been canceled by the app, in which case we need to refresh it before making changes
             val download = downloadDao.getDownload(downloadWithFiles.download.id)
@@ -92,22 +97,25 @@ class DownloadQueue(
                 downloadDao.update(download.copy(status = DownloadStatus.QUEUED))
             }
             throw e
-        } catch (e: IOException) {
-            downloadDao.update(downloadWithFiles.download.copy(status = DownloadStatus.QUEUED))
-            throw e
         } catch (e: Exception) {
-            downloadDao.update(downloadWithFiles.download.copy(status = DownloadStatus.ERROR))
-            throw e
+            // The connection comes back. Anything else does not get better by itself, and the others do not wait for it.
+            val isWaiting = e is IOException && !e.isPhoneFull()
+            downloadDao.update(downloadWithFiles.download.copy(status = if (isWaiting) DownloadStatus.QUEUED else DownloadStatus.ERROR))
+            if (isWaiting) throw e
+            Timber.w(e, "This download does not work")
+            news.sayFailed(name, e)
         } finally {
             progress.end(downloadWithFiles.download.id)
         }
     }
 
-    /** The film is worth having without them */
-    private suspend fun downloadSubtitles(api: ApiClient, queuedFile: QueuedFile) = try {
+    /** Subtitles and the picture. The film is worth having without them. */
+    private suspend fun downloadExtra(api: ApiClient, queuedFile: QueuedFile) = try {
         download(api, queuedFile, FileDownloader.ProgressCallback.Empty)
     } catch (e: IOException) {
-        Timber.w(e, "No subtitles for this download")
+        Timber.w(e, "No %s for this download", queuedFile.file.type)
+    } catch (e: DownloadRefusedException) {
+        Timber.w(e, "No %s for this download", queuedFile.file.type)
     }
 
     private suspend fun download(

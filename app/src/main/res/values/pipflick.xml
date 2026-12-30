@@ -106,4 +106,23 @@
         <item quantity="one">%1$d minute left</item>
         <item quantity="other">%1$d minutes left</item>
     </plurals>
+
+    <string name="back">Back</string>
+    <string name="player_fullscreen_leave">Leave full screen</string>
+    <string name="downloads_remove">Remove</string>
+    <string name="downloads_more">More</string>
+    <string name="downloads_choose_none">Stop choosing</string>
+    <plurals name="downloads_seen_offer">
+        <item quantity="one">You have seen %1$d title. It takes up %2$s.</item>
+        <item quantity="other">You have seen %1$d titles. They take up %2$s.</item>
+    </plurals>
+    <string name="downloads_ready">Ready to watch without a connection</string>
+    <plurals name="downloads_ready_count">
+        <item quantity="one">%d title is on your phone</item>
+        <item quantity="other">%d titles are on your phone</item>
+    </plurals>
+    <string name="downloads_failed">%1$s could not be downloaded</string>
+    <string name="downloads_failed_full">The phone is full. Make some room and tap it in My downloads.</string>
+    <string name="downloads_failed_refused">Your PipFlick does not have it any more, or you may not download it.</string>
+    <string name="downloads_failed_text">Tap it in My downloads to try again.</string>
 </resources>

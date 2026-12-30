@@ -3,6 +3,8 @@ package io.github.greencz.pipflick.offline
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import org.jellyfin.sdk.model.api.UserItemDataDto
+import java.time.LocalDateTime
 import java.util.UUID
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -56,5 +58,33 @@ class OfflineTest : FunSpec({
     test("an episode does not repeat the name of its series") {
         nameInSeries(1, 2, "The Fog") shouldBe "S1:E2 · The Fog"
         nameInSeries(null, null, "Behind the scenes") shouldBe "Behind the scenes"
+    }
+
+    fun known(isPlayed: Boolean, ticks: Long = 0, at: LocalDateTime? = null) = UserItemDataDto(
+        playbackPositionTicks = ticks,
+        playCount = 1,
+        isFavorite = false,
+        lastPlayedDate = at,
+        played = isPlayed,
+        key = "",
+        itemId = id,
+    )
+
+    test("a film seen on another screen is seen") {
+        SeenDownloads.isSeen(null, known(true)) shouldBe true
+        SeenDownloads.isSeen(place(40), known(true, at = LocalDateTime.of(2026, 1, 1, 0, 0))) shouldBe true
+        SeenDownloads.isSeen(null, null) shouldBe false
+    }
+
+    test("a film somebody watches again is still needed") {
+        SeenDownloads.isSeen(null, known(true, ticks = 5)) shouldBe false
+        SeenDownloads.isSeen(place(40).copy(at = Long.MAX_VALUE), known(true, at = LocalDateTime.of(2026, 1, 1, 0, 0))) shouldBe false
+        SeenDownloads.isSeen(place(95), null) shouldBe true
+    }
+
+    test("only an answer that stays the same is a refusal") {
+        listOf(403, 404, 410).all(DownloadRefusedException::isRefusal) shouldBe true
+        // Signed out, busy or starting: that passes
+        listOf(401, 408, 429, 500, 503).none(DownloadRefusedException::isRefusal) shouldBe true
     }
 })

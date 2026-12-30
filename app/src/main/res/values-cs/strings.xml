@@ -150,12 +150,12 @@
     <string name="download_progress">%1$d%%</string>
     <string name="download_remove_keep_local">Soubor v telefonu nechat</string>
     <plurals name="download_remove_description">
-        <item quantity="one">Chcete odstranit „%2$s“ ze stažených?</item>
-        <item quantity="few">Chcete odstranit tyto %1$d stažené položky?</item>
-        <item quantity="many">Chcete odstranit těchto %1$d stažených položek?</item>
-        <item quantity="other">Chcete odstranit těchto %1$d stažených položek?</item>
+        <item quantity="one">Chceš odstranit „%2$s“ ze stažených?</item>
+        <item quantity="few">Chceš odstranit tyto %1$d stažené položky?</item>
+        <item quantity="many">Chceš odstranit těchto %1$d stažených položek?</item>
+        <item quantity="other">Chceš odstranit těchto %1$d stažených položek?</item>
     </plurals>
-    <string name="download_incomplete">Stahování nedokončeno</string>
+    <string name="download_incomplete">Nedokončeno. Zkus to znovu klepnutím.</string>
     <string name="media_service_car_section_playlists">Seznamy skladeb</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Tažením se posunout</string>
     <string name="pref_exoplayer_allow_horizontal_gesture_summary">Táhni doleva nebo doprava a film se vrátí nebo poskočí</string>

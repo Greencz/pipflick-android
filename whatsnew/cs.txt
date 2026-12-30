@@ -1,4 +1,4 @@
-Tlačítko Stáhnout přímo na stránce filmu. Ukazuje, kolik už je stažené, a pozná, že film v telefonu máš.
-Vezmi si s sebou celou sérii: další díly, jen nezhlédnuté, nebo všechny. Předem vidíš, kolik zaberou místa.
-Filmy se pouštějí na šířku a vyplní obrazovku. Vypneš to v části Tento telefon.
-Moje stažené drží díly seriálu pohromadě a nastavení mluví srozumitelně.
+Telefon ti řekne, že je stažený film připravený, nebo proč se to nepovedlo. Klepnutím otevřeš Moje stažené.
+Moje stažené nabídne odstranit, co už máš zhlédnuté, i na jiné obrazovce. Vždy se nejdřív zeptá.
+Jeden film, který nejde stáhnout, už nezdržuje ostatní.
+Přehrávač funguje se čtečkou obrazovky: každé tlačítko má jméno a tlačítka nemizí.

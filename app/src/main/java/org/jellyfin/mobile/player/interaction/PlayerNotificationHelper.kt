@@ -93,7 +93,7 @@ class PlayerNotificationHelper(private val viewModel: PlayerViewModel) : KoinCom
                     setPriority(Notification.PRIORITY_LOW)
                 }
                 setStyle(style)
-                setSmallIcon(R.drawable.ic_notification)
+                setSmallIcon(R.drawable.pipflick_badge)
                 if (!AndroidVersion.isAtLeastQ) {
                     val mediaIcon: Bitmap? = withContext(Dispatchers.IO) {
                         loadImage(currentMediaSource)

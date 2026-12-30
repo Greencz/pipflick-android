@@ -296,7 +296,7 @@ class RemotePlayerService : Service(), CoroutineScope {
                 setContentIntent(createContentIntent())
 
                 // Set icons
-                setSmallIcon(R.drawable.ic_notification)
+                setSmallIcon(R.drawable.pipflick_badge)
                 if (bitmap != null) setLargeIcon(bitmap)
 
                 // Setup actions

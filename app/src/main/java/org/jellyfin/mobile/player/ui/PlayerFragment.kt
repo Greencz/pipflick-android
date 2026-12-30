@@ -14,9 +14,11 @@ import android.view.OrientationEventListener
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+import android.view.accessibility.AccessibilityManager
 import android.widget.ImageButton
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.getSystemService
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -207,11 +209,15 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 else -> R.drawable.ic_fullscreen_enter_white_32dp
             }
             fullscreenSwitcher.setImageResource(fullscreenDrawable)
+            fullscreenSwitcher.contentDescription = getString(
+                if (playerFullscreenHelper.isFullscreen) R.string.player_fullscreen_leave else R.string.player_fullscreen,
+            )
 
             insets
         }
 
         // Handle toolbar back button
+        toolbar.setNavigationContentDescription(R.string.back)
         toolbar.setNavigationOnClickListener { parentFragmentManager.popBackStack() }
 
         // Create playback menus
@@ -315,7 +321,21 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
      * If true, the player controls will show indefinitely
      */
     fun suppressControllerAutoHide(suppress: Boolean) {
-        playerView.controllerShowTimeoutMs = if (suppress) -1 else DEFAULT_CONTROLS_TIMEOUT_MS
+        playerView.controllerShowTimeoutMs = if (suppress) -1 else getControlsTimeout()
+    }
+
+    /** Who listens to the screen or needs more time to press finds the buttons still there */
+    private fun getControlsTimeout(): Int {
+        val manager = requireContext().getSystemService<AccessibilityManager>()
+        return when {
+            manager == null -> DEFAULT_CONTROLS_TIMEOUT_MS
+            manager.isTouchExplorationEnabled -> -1
+            AndroidVersion.isAtLeastQ -> manager.getRecommendedTimeoutMillis(
+                DEFAULT_CONTROLS_TIMEOUT_MS,
+                AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_ICONS,
+            )
+            else -> DEFAULT_CONTROLS_TIMEOUT_MS
+        }
     }
 
     fun isLandscape(configuration: Configuration = resources.configuration) =

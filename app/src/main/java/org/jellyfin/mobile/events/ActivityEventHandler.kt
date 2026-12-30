@@ -82,7 +82,10 @@ class ActivityEventHandler(
                 }
             }
             ActivityEvent.OpenDownloads -> {
-                supportFragmentManager.addFragment<DownloadsFragment>()
+                // A second one above the first would take two steps back
+                if (supportFragmentManager.fragments.lastOrNull() !is DownloadsFragment) {
+                    supportFragmentManager.addFragment<DownloadsFragment>()
+                }
             }
             is ActivityEvent.CastMessage -> {
                 val action = event.action

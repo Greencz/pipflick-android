@@ -38,7 +38,7 @@ sealed interface LibraryPageElement {
             artist: String? = item.artists?.joinToString(),
             album: String? = item.album,
             image: Uri? = item.getImage(api),
-            @DrawableRes iconRes: Int? = R.drawable.ic_notification,
+            @DrawableRes iconRes: Int? = R.drawable.pipflick_badge,
             action: LibraryItemAction = LibraryItemAction.Play(item),
         ): Item = Item(
             title = title,

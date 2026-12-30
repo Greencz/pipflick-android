@@ -4,10 +4,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.ServiceInfo
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.PendingIntentCompat
 import androidx.core.content.getSystemService
 import androidx.work.ForegroundInfo
+import io.github.greencz.pipflick.offline.DownloadNews
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.utils.AndroidVersion
 
@@ -39,6 +41,7 @@ class DownloadNotificationManager(
         NotificationCompat.Builder(context, CHANNEL_ID).apply {
             setContentTitle(context.getString(R.string.downloads))
             setSmallIcon(android.R.drawable.stat_sys_download)
+            setContentIntent(DownloadNews.openDownloads(context))
         }.build(),
         if (AndroidVersion.isAtLeastQ) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
     )
@@ -53,11 +56,13 @@ class NotificationProgressCallback(
     private val name: String,
 ) : FileDownloader.ProgressCallback {
     private var lastProgress = -1
+    private var lastShownAt = 0L
 
     private val builder by lazy {
         NotificationCompat.Builder(context, DownloadNotificationManager.CHANNEL_ID).apply {
             setContentTitle(context.getString(R.string.downloading_title, name))
             setSmallIcon(android.R.drawable.stat_sys_download)
+            setContentIntent(DownloadNews.openDownloads(context))
             setPriority(NotificationCompat.PRIORITY_LOW)
             setOnlyAlertOnce(true)
             setOngoing(true)
@@ -83,27 +88,21 @@ class NotificationProgressCallback(
     override suspend fun onProgress(downloaded: Long, total: Long) {
         val progress = (downloaded.toFloat() / (total.toFloat()) * 100).toInt().coerceIn(0, 100)
 
-        if (lastProgress == progress) return
+        // Android throws away what comes too often, and then also the word that the film is ready
+        val now = SystemClock.elapsedRealtime()
+        if (lastProgress == progress || now - lastShownAt < SHOW_EVERY) return
         lastProgress = progress
+        lastShownAt = now
 
-        if (progress == 100) {
-            builder.apply {
-                setContentText(context.getString(R.string.download_completed))
-                setSubText(null)
-                setProgress(0, 0, false)
-                setSmallIcon(android.R.drawable.stat_sys_download_done)
-            }
-        } else {
-            builder.apply {
-                setContentText(null)
-                setSubText(context.getString(R.string.download_progress, progress))
-                setProgress(100, progress, false)
-                setOngoing(false)
-            }
+        builder.apply {
+            setSubText(context.getString(R.string.download_progress, progress))
+            setProgress(100, progress, false)
         }
 
         notificationManager.notify(DownloadNotificationManager.NOTIFICATION_ID, builder.build())
     }
 
-    suspend fun onEnd() = onProgress(Long.MAX_VALUE, Long.MAX_VALUE)
+    private companion object {
+        const val SHOW_EVERY = 500L
+    }
 }

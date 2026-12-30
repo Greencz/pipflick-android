@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.greencz.pipflick.offline.DownloadProgress
 import io.github.greencz.pipflick.offline.OfflinePlaces
+import io.github.greencz.pipflick.offline.SeenOffer
 import io.github.greencz.pipflick.offline.SeriesName
 import io.github.greencz.pipflick.offline.SpaceUsed
 import io.github.greencz.pipflick.offline.groupDownloads
@@ -63,6 +64,8 @@ fun DownloadsList(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues.Zero,
     selection: Set<Long> = emptySet(),
+    seen: Set<Long> = emptySet(),
+    onRemoveSeen: () -> Unit = {},
     onToggleSelection: (DownloadEntity) -> Unit = {},
     onToggleAll: (List<DownloadEntity>) -> Unit = {},
 ) {
@@ -74,6 +77,9 @@ fun DownloadsList(
         contentPadding = contentPadding,
     ) {
         item(key = "space") { SpaceUsed(downloads) }
+        if (seen.isNotEmpty() && !selectionMode) {
+            item(key = "seen") { SeenOffer(downloads.filter { it.download.id in seen }, onRemoveSeen) }
+        }
         for (group in groups) {
             if (group.seriesName != null) {
                 item(key = "series-${group.downloads.first().download.item.seriesId}") {
@@ -92,6 +98,7 @@ fun DownloadsList(
                     isSelected = selection.contains(downloadFiles.download.id),
                     selectionMode = selectionMode,
                     isInSeries = group.seriesName != null,
+                    isSeen = downloadFiles.download.id in seen,
                 )
             }
         }
@@ -108,6 +115,7 @@ fun DownloadItem(
     isSelected: Boolean = false,
     selectionMode: Boolean = false,
     isInSeries: Boolean = false,
+    isSeen: Boolean = false,
 ) {
     val (download, files) = downloadFiles
     val context = LocalContext.current
@@ -186,15 +194,16 @@ fun DownloadItem(
                     if (part == null) LinearProgressIndicator() else LinearProgressIndicator(progress = part)
                 } else if (isVerified) {
                     val place = remember(downloadFiles, changes) { places.find(download.serverId, download.userId, download.itemId) }
+                    val words = if (isSeen) stringResource(R.string.downloads_seen) else wordsFor(place)
                     Text(
-                        text = listOfNotNull(Formatter.formatShortFileSize(context, files.sumOf { it.size }), wordsFor(place)).joinToString(" · "),
+                        text = listOfNotNull(Formatter.formatShortFileSize(context, files.sumOf { it.size }), words).joinToString(" · "),
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1,
                     )
                 } else {
                     Text(
                         text = stringResource(R.string.download_incomplete),
-                        color = Color.Yellow,
+                        color = Color(0xFFFFDE9E),
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1,
                     )
