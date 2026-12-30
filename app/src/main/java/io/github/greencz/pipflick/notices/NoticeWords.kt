@@ -1,29 +1,37 @@
 package io.github.greencz.pipflick.notices
 
+import java.time.Clock
+import java.time.LocalDate
 import java.time.OffsetDateTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.FormatStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
  * Says what a notification says, with the texts the page keeps for it.
  * The same as `describe.ts` of PipFlick's page, so change both.
  */
-class NoticeWords(private val texts: Map<String, String>, private val zone: ZoneId = ZoneId.systemDefault()) {
+class NoticeWords(private val texts: Map<String, String>, private val clock: Clock = Clock.systemDefaultZone()) {
     private class Words(val key: String, vararg val args: Any)
     private class Moment(val time: String, val isClockOnly: Boolean = false)
 
     data class Headline(val title: String, val body: String)
 
+    private val locale = texts["locale"]?.let(Locale::forLanguageTag) ?: Locale.getDefault()
+
     fun getHeadline(notice: Notice): Headline {
-        val sentence = fill(describe(notice))
+        val sentence = describe(notice)
         val written = notice.details.text
+        // A line that says what matters, and a line below it. Pages before 1.13 did not keep it.
+        val short = texts["${sentence.key}Short"]?.split('\n')?.takeIf { it.size == 2 }
         return when {
-            notice.event == "ChatMessage" && !written.isNullOrEmpty() -> Headline(sentence, written)
-            notice.event == "Test" -> Headline(APP, sentence)
-            else -> Headline(getKind(notice.kind), sentence)
+            notice.event == "ChatMessage" && !written.isNullOrEmpty() ->
+                Headline(notice.who?.takeIf { short != null } ?: fill(sentence), written)
+            short != null -> Headline(fill(short[0], sentence.args), fill(short[1], sentence.args))
+            notice.event == "Test" -> Headline(APP, fill(sentence))
+            else -> Headline(getKind(notice.kind), fill(sentence))
         }
     }
 
@@ -53,6 +61,10 @@ class NoticeWords(private val texts: Map<String, String>, private val zone: Zone
             "RequestStuck" -> {
                 val problem = details.problem?.takeIf { it != "None" } ?: "DownloadFailed"
                 Words("NoticeStuck", title, Words("RequestProblem$problem"))
+            }
+            "RequestQualityChanged" -> {
+                val quality = Words("Quality${details.quality ?: "Hd"}")
+                details.askedBy?.let { Words("NoticeQualityBy", title, quality, it) } ?: Words("NoticeQuality", title, quality)
             }
             "RequestAsked" -> Words("RequestAskedToast", askedBy, title)
             "RequestStarted" -> Words("RequestStartedToast", askedBy, title)
@@ -96,30 +108,45 @@ class NoticeWords(private val texts: Map<String, String>, private val zone: Zone
     }
 
     /** In one go, so that nothing in a name or a title is taken for a gap. */
-    private fun fill(words: Words): String = GAP.replace(texts[words.key] ?: APP) { gap ->
-        when (val arg = words.args.getOrNull(gap.groupValues[1].toInt())) {
+    private fun fill(text: String, args: Array<out Any>): String = GAP.replace(text) { gap ->
+        // Our own words can begin a sentence. A name stays as it is written.
+        fun begin(said: String) = if (gap.range.first == 0) said.replaceFirstChar { it.titlecase(locale) } else said
+        when (val arg = args.getOrNull(gap.groupValues[1].toInt())) {
             null -> gap.value
-            is Words -> fill(arg)
-            is Moment -> say(arg)
+            is Words -> begin(fill(arg))
+            is Moment -> begin(say(arg))
             else -> arg.toString()
         }
     }
 
+    private fun fill(words: Words): String = fill(texts[words.key] ?: APP, words.args)
+
     private fun say(moment: Moment): String {
         val time = try {
-            OffsetDateTime.parse(moment.time).atZoneSameInstant(zone)
+            OffsetDateTime.parse(moment.time).atZoneSameInstant(clock.zone)
         } catch (_: DateTimeParseException) {
             return ""
         }
-        val locale = texts["locale"]?.let(Locale::forLanguageTag) ?: Locale.getDefault()
-        val clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(time)
-        if (moment.isClockOnly) return clock
-        val day = DateTimeFormatter.ofPattern(if (locale.language == "cs") "EEEE d. MMMM" else "EEEE d MMMM", locale).format(time)
-        return "$day $clock"
+        val hour = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(time)
+        if (moment.isClockOnly) return hour
+        // "Tomorrow" would be wrong once it is read after midnight
+        val days = ChronoUnit.DAYS.between(LocalDate.now(clock), time.toLocalDate())
+        val today = texts["PlanToday"]
+        if (days == 0L && today != null) return today.replace("{0}", hour)
+        val pattern = when {
+            days in 1..DAYS_BY_NAME -> "EEEE"
+            locale.language == "cs" -> "EEEE d. MMMM"
+            else -> "EEEE d MMMM"
+        }
+        val day = DateTimeFormatter.ofPattern(pattern, locale).format(time)
+        return texts["PlanOnDay"]?.replace("{0}", day)?.replace("{1}", hour) ?: "$day $hour"
     }
 
     private companion object {
         const val APP = "PipFlick"
+
+        /** How many days ahead the name of the day is enough. */
+        const val DAYS_BY_NAME = 6
         val GAP = Regex("""\{(\d)\}""")
     }
 }

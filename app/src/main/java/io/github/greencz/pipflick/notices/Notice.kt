@@ -29,7 +29,15 @@ data class Notice(
     @SerialName("Who") val who: String? = null,
     @SerialName("Details") val details: NoticeDetails = NoticeDetails(),
     @SerialName("Date") val date: String? = null,
-)
+) {
+    /** Whose poster belongs to it: the film, or the series of an episode. */
+    val poster: String?
+        get() = when {
+            kind == "NewEpisode" -> details.parentId ?: details.targetId
+            event == "RequestHere" || event == "RequestPartlyHere" -> details.targetId
+            else -> details.pictureId
+        }
+}
 
 @Serializable
 data class NoticeDetails(
@@ -38,6 +46,7 @@ data class NoticeDetails(
     @SerialName("Place") val place: String? = null,
     @SerialName("TargetId") val targetId: String? = null,
     @SerialName("ParentId") val parentId: String? = null,
+    @SerialName("PictureId") val pictureId: String? = null,
     @SerialName("Count") val count: Int = 0,
     @SerialName("Season") val season: Int? = null,
     @SerialName("Episode") val episode: Int? = null,
@@ -45,6 +54,7 @@ data class NoticeDetails(
     @SerialName("EpisodesWanted") val episodesWanted: Int? = null,
     @SerialName("Reason") val reason: String? = null,
     @SerialName("Problem") val problem: String? = null,
+    @SerialName("Quality") val quality: String? = null,
     @SerialName("StartsAt") val startsAt: String? = null,
     @SerialName("Text") val text: String? = null,
 )

@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -28,8 +29,13 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
         if (payload.notice == null) cancel(payload.tag) else show(payload)
     }
 
-    /** With a [failure], it says that instead, and makes no sound again. */
-    fun show(payload: PushPayload, failure: String? = null) {
+    /** The poster comes a moment later, unless somebody was faster and put the notification away. */
+    fun addPoster(payload: PushPayload, poster: Bitmap) {
+        if (manager.activeNotifications.any { it.id == ID && it.tag == payload.tag }) show(payload, poster = poster)
+    }
+
+    /** With a [failure], it says that instead. Only the first time makes a sound. */
+    fun show(payload: PushPayload, failure: String? = null, poster: Bitmap? = null) {
         val notice = payload.notice ?: return
         if (!mayShow()) return
         val words = NoticeWords(store.texts)
@@ -44,7 +50,7 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
             .build()
         val builder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.pipflick_badge)
-            .setLargeIcon(BitmapFactory.decodeResource(context.resources, art))
+            .setLargeIcon(poster ?: BitmapFactory.decodeResource(context.resources, art))
             .setColor(ContextCompat.getColor(context, R.color.pipflick_purple))
             .setContentTitle(title)
             .setContentText(text)
@@ -56,7 +62,7 @@ class NoticePoster(private val context: Context, private val store: NoticeStore)
             .setWhen(getTime(notice.date))
             .setShowWhen(true)
             .setAutoCancel(true)
-            .setSilent(failure != null)
+            .setSilent(failure != null || poster != null)
             // The film is on, so only the first of several messages makes a sound
             .setOnlyAlertOnce(payload.tag == WATCHING_TAG)
             .setContentIntent(open(payload.tag, notice))

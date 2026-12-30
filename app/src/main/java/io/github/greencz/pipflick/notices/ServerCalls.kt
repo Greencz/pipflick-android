@@ -1,5 +1,7 @@
 package io.github.greencz.pipflick.notices
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
@@ -50,6 +52,14 @@ class ServerCalls(
 
     suspend fun readBytes(path: String): ByteArray? = call(path) { get() }
 
+    /** The upper part of a poster as a square, which is what a notification has room for. */
+    suspend fun loadPoster(item: String): Bitmap? {
+        val bytes = readBytes("/Items/$item/Images/Primary?fillWidth=$POSTER_SIZE&quality=85") ?: return null
+        val whole = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+        val size = minOf(whole.width, whole.height)
+        return Bitmap.createBitmap(whole, (whole.width - size) / 2, (whole.height - size) / UPPER_PART, size, size)
+    }
+
     private suspend fun post(path: String, body: JsonObject): Boolean =
         call(path) { post(body.toString().toRequestBody("application/json".toMediaType())) } != null
 
@@ -76,5 +86,12 @@ class ServerCalls(
             Timber.w(e, "The server did not answer")
             null
         }
+    }
+
+    private companion object {
+        const val POSTER_SIZE = 256
+
+        /** Faces are higher up than the middle. */
+        const val UPPER_PART = 4
     }
 }
