@@ -1,4 +1,4 @@
-Podrž plakát a uvidíš, co s ním jde dělat: označit jako zhlédnuté, přidat do oblíbených, stáhnout, nebo vyřadit z Pokračovat ve sledování, i s možností Vrátit.
-Upoutávka, která jde přehrát jen na YouTube, to řekne a jedním klepnutím se tam otevře.
-Vlastní obrázek se vybírá v přehledu fotek Androidu a hned je vidět všude.
-Vybírání více filmů má nahoře přehlednou lištu a Zpět ho ukončí.
+PipFlick se otevírá rychleji a skoro přitom nespotřebuje mobilní data.
+Když byl PipFlick chvíli pryč, aplikace jde sama dál, jakmile je zpátky.
+Film stažený v telefonu hraje dál, i když se spojení vrátí.
+Dlouhé texty v nabídce filmu už nejsou uříznuté.

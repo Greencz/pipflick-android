@@ -1,8 +1,11 @@
 (() => {
+    // The address already says which version it is, so the phone may keep the script. Only without that it has to be loaded anew.
+    const main = document.currentScript.src;
+    const deferred = main.includes('?') ? '&deferred=true' : `?deferred=true&ts=${Date.now()}`;
     const scripts = [
         '/native/nativeshell.js',
         '/native/EventEmitter.js',
-        document.currentScript.src.concat('?deferred=true&ts=', Date.now())
+        main.concat(deferred)
     ];
     for (const script of scripts) {
         const scriptElement = document.createElement('script');

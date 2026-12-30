@@ -14,7 +14,7 @@
     <string name="welcome_used">Použité dříve</string>
     <string name="welcome_not_found">Na této adrese žádný PipFlick neodpovídá. Zkontroluj ji a zkus to znovu.</string>
     <string name="offline_title">PipFlick neodpovídá</string>
-    <string name="offline_text">%1$s teď není dostupný. Jakmile bude telefon online, PipFlick to zkusí znovu sám.</string>
+    <string name="offline_text">%1$s teď není dostupný. Jakmile se ozve, půjde to samo dál.</string>
     <string name="offline_again">Zkusit znovu</string>
     <string name="offline_downloads">Moje stažené</string>
     <string name="offline_other">Použít jinou adresu</string>

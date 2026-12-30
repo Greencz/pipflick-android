@@ -17,7 +17,7 @@
     <string name="welcome_used">Used before</string>
     <string name="welcome_not_found">No PipFlick answers at this address. Check it and try again.</string>
     <string name="offline_title">PipFlick does not answer</string>
-    <string name="offline_text">%1$s cannot be reached right now. As soon as your phone is online, PipFlick tries again by itself.</string>
+    <string name="offline_text">%1$s cannot be reached right now. As soon as it is back, this goes on by itself.</string>
     <string name="offline_again">Try again</string>
     <string name="offline_downloads">My downloads</string>
     <string name="offline_other">Use another address</string>

@@ -62,12 +62,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.getSystemService
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.greencz.pipflick.links.OpenRequests
 import io.github.greencz.pipflick.links.PipLink
 import io.github.greencz.pipflick.scan.CodeScanner
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import okhttp3.OkHttpClient
 import org.jellyfin.mobile.MainViewModel
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.ApiClientController
@@ -81,6 +86,7 @@ private val Cream = Color(0xFFFFE6A8)
 private val Plum = Color(0xFF2A1040)
 private val Muted = Color(0xFFC9BBDF)
 private const val SEARCH_TIME = 6_000L
+private const val LOOK_AGAIN = 4_000L
 
 /** The first thing somebody sees: where is your PipFlick? And later, when it does not answer. */
 @Composable
@@ -121,7 +127,19 @@ private fun ColumnScope.Offline(server: String, onRetry: suspend () -> Unit, onO
             isBusy = false
         }
     }
-    OnNetworkBack { retry() }
+    // Below the downloads or a film from the phone it waits: going on would close them
+    val activity = LocalActivity.current as? FragmentActivity
+    fun isInFront() = activity?.supportFragmentManager?.backStackEntryCount == 0
+    OnNetworkBack { if (isInFront()) retry() }
+    val http = koinInject<OkHttpClient>()
+    LaunchedEffect(server) {
+        activity?.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(LOOK_AGAIN)
+                if (!isBusy && isInFront() && http.isUp(server)) retry()
+            }
+        }
+    }
 
     Picture(R.drawable.pipflick_robin)
     Title(stringResource(R.string.offline_title))
