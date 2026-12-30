@@ -38,6 +38,7 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -49,6 +50,7 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.MainActivity
+import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.data.dao.DownloadDao
 import org.jellyfin.mobile.downloads.DownloadStatus
 import org.jellyfin.mobile.utils.requestPermission
@@ -74,6 +76,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
     private val looks: SubtitleLookStore by inject()
     private val downloads: DownloadDao by inject()
     private val progress: DownloadProgress by inject()
+    private val preferences: AppPreferences by inject()
 
     @SuppressLint("RequiresFeature")
     fun attach(webView: WebView, server: String) {
@@ -124,6 +127,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             "appLock" -> return buildJsonObject { put("isOn", changeLock(requireNotNull(request["isOn"]?.jsonPrimitive?.booleanOrNull))) }
             "downloadState" -> return getDownloadState(requireNotNull(request["itemId"]).jsonPrimitive.content)
             "downloads" -> return getDownloads(requireNotNull(request["itemIds"]).jsonArray.map { it.jsonPrimitive.content })
+            "nextEpisodes" -> preferences.nextEpisodes = requireNotNull(request["count"]).jsonPrimitive.int
             "addWidget" -> ContinueWidget.askToAdd(activity)
             "picture" -> onPicture(request, reply)
             "subtitleLook" -> looks.keep(requireNotNull(request["look"]).jsonObject.toString())
@@ -208,6 +212,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
         buildJsonObject {
             putJsonArray("taken") { taken.forEach { add(byId.getValue(it.itemId)) } }
             put("free", activity.getExternalFilesDir(null)?.usableSpace ?: 0L)
+            put("next", preferences.nextEpisodes)
         }
     }
 

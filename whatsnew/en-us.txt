@@ -1,4 +1,4 @@
-Series can go on by themselves: when you finish an episode from My downloads, the next ones download automatically. You switch it on under This phone, Player and downloads.
-A download never fills up the phone. It checks the size first and leaves some room.
-My downloads only offers to remove what you have watched since you downloaded it, not an old favourite you took along again.
-Menus and questions have the colours of PipFlick.
+When you download a series, you can say right there that the next episodes should come by themselves.
+Back closes an open menu and no longer leaves the app from it.
+Signing out leads to the sign-in page of the same PipFlick, so the next person can sign in straight away.
+The question about notifications no longer lies over an open menu, and the same things have the same names everywhere.

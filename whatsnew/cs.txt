@@ -1,4 +1,4 @@
-Seriál může pokračovat sám: když dokoukáš díl z části Moje stažené, další díly se stáhnou automaticky. Zapneš to v části Tento telefon, Přehrávač a stahování.
-Stahování nikdy nezaplní celý telefon. Nejdřív ověří velikost a nechá trochu místa.
-Moje stažené nabídne odstranit jen to, co máš zhlédnuté od stažení, ne starou oblíbenou věc, kterou si bereš znovu.
-Nabídky a dotazy mají barvy PipFlicku.
+Když stahuješ seriál, rovnou tam zapneš, aby se další díly stahovaly samy.
+Zpět zavře otevřenou nabídku a už z ní neopustí aplikaci.
+Po odhlášení se ukáže přihlášení do stejného PipFlicku, takže se hned může přihlásit někdo další.
+Dotaz na oznámení už neleží přes otevřenou nabídku a stejné věci se všude jmenují stejně.
