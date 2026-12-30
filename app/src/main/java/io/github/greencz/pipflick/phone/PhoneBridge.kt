@@ -136,6 +136,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             }
             "addWidget" -> ContinueWidget.askToAdd(activity)
             "addToCalendar" -> addToCalendar(request)
+            "pick" -> return pick(request)
             "picture" -> onPicture(request, reply)
             "subtitleLook" -> looks.keep(requireNotNull(request["look"]).jsonObject.toString())
             "chatMessage" -> onChatMessage(request)
@@ -173,6 +174,17 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
         }
     }
 
+    private suspend fun pick(request: JsonObject): JsonObject {
+        fun get(name: String) = request[name]?.jsonPrimitive?.contentOrNull
+        val value = get("value").orEmpty()
+        val picked = when (get("kind")) {
+            "date" -> PhonePickers.pickDay(activity, value, get("min"))
+            "time" -> PhonePickers.pickTime(activity, value)
+            else -> throw IllegalArgumentException("unknown")
+        }
+        return buildJsonObject { put("value", picked) }
+    }
+
     private fun addToCalendar(request: JsonObject) {
         fun get(name: String) = requireNotNull(request[name]).jsonPrimitive
         PhoneCalendar.add(activity, get("title").content, get("start").long, get("end").long, get("text").content)
@@ -193,6 +205,7 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             put("percent", percent)
             put("canAddWidget", ContinueWidget.canAsk(activity))
             put("canAddToCalendar", true)
+            put("canPick", true)
             if (offered == null) put("update", JsonNull) else putJsonObject("update") { putOffered(offered) }
             putJsonObject("lock") {
                 put("isPossible", lock.isPossible(activity))

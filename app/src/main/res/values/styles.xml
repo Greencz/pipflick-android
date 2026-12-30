@@ -12,6 +12,24 @@
         <item name="android:popupMenuStyle">@style/PipFlickMenu</item>
     </style>
 
+    <!-- The windows for a day and a time, see PhonePickers.kt -->
+    <style name="PipFlickPicker" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorPrimary">@color/jellyfin_primary</item>
+        <item name="android:colorAccent">@color/jellyfin_accent</item>
+        <item name="android:colorBackgroundFloating" tools:targetApi="m">@color/jellyfin_primary</item>
+        <item name="android:datePickerStyle">@style/PipFlickPicker.Day</item>
+        <item name="android:timePickerStyle">@style/PipFlickPicker.Time</item>
+    </style>
+
+    <style name="PipFlickPicker.Day" parent="android:Widget.Material.DatePicker">
+        <item name="android:headerBackground">@color/picker_raised</item>
+    </style>
+
+    <style name="PipFlickPicker.Time" parent="android:Widget.Material.TimePicker">
+        <item name="android:headerBackground">@color/picker_raised</item>
+        <item name="android:numbersBackgroundColor">@color/picker_raised</item>
+    </style>
+
     <style name="PipFlickMenu" parent="android:Widget.Material.PopupMenu">
         <item name="android:popupBackground">@drawable/pipflick_menu</item>
     </style>

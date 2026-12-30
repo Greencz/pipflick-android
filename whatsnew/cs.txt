@@ -1,4 +1,3 @@
+Okna pro výběr dne a času jsou fialová jako zbytek PipFlicku.
 Naplánovaný filmový večer si přidáš do kalendáře v telefonu.
 Seznam naplníš přímo na jeho stránce, i filmy, které tu ještě nejsou.
-Zpět v Objevuj ukončí hledání, místo aby stránku opustilo.
-Tvoje nabídka se vejde na obrazovku a „Odhlásit se“ je hned vidět.
