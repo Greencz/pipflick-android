@@ -125,4 +125,12 @@
     <string name="downloads_failed_full">The phone is full. Make some room and tap it in My downloads.</string>
     <string name="downloads_failed_refused">Your PipFlick does not have it any more, or you may not download it.</string>
     <string name="downloads_failed_text">Tap it in My downloads to try again.</string>
+
+    <string name="next_episodes_title">Download next episodes automatically</string>
+    <string name="next_episodes_none">Off</string>
+    <string name="next_episodes_none_summary">You download every episode yourself.</string>
+    <string name="next_episodes_one">The next one</string>
+    <string name="next_episodes_two">The next two</string>
+    <string name="next_episodes_three">The next three</string>
+    <string name="next_episodes_summary">After you finish an episode from My downloads.</string>
 </resources>

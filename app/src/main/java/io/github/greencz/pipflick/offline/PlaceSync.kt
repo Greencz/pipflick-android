@@ -38,9 +38,9 @@ class PlaceSync(
     private val places: OfflinePlaces,
     private val clients: ApiClientController,
 ) {
-    fun keep(download: DownloadEntity, position: Long, runTime: Long, hasEnded: Boolean) {
+    fun keep(download: DownloadEntity, position: Long, runTime: Long, hasEnded: Boolean): OfflinePlace {
         val now = System.currentTimeMillis()
-        places.keep(OfflinePlace.of(download.serverId, download.userId, download.itemId, position, runTime, hasEnded, now))
+        return OfflinePlace.of(download.serverId, download.userId, download.itemId, position, runTime, hasEnded, now).also(places::keep)
     }
 
     fun sendSoon() {

@@ -1,4 +1,4 @@
-Telefon ti řekne, že je stažený film připravený, nebo proč se to nepovedlo. Klepnutím otevřeš Moje stažené.
-Moje stažené nabídne odstranit, co už máš zhlédnuté, i na jiné obrazovce. Vždy se nejdřív zeptá.
-Jeden film, který nejde stáhnout, už nezdržuje ostatní.
-Přehrávač funguje se čtečkou obrazovky: každé tlačítko má jméno a tlačítka nemizí.
+Seriál může pokračovat sám: když dokoukáš díl z části Moje stažené, další díly se stáhnou automaticky. Zapneš to v části Tento telefon, Přehrávač a stahování.
+Stahování nikdy nezaplní celý telefon. Nejdřív ověří velikost a nechá trochu místa.
+Moje stažené nabídne odstranit jen to, co máš zhlédnuté od stažení, ne starou oblíbenou věc, kterou si bereš znovu.
+Nabídky a dotazy mají barvy PipFlicku.

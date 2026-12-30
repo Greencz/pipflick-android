@@ -10,6 +10,7 @@ import io.github.greencz.pipflick.notices.PushRegistration
 import io.github.greencz.pipflick.notices.ServerCalls
 import io.github.greencz.pipflick.offline.DownloadNews
 import io.github.greencz.pipflick.offline.DownloadProgress
+import io.github.greencz.pipflick.offline.NextEpisodes
 import io.github.greencz.pipflick.offline.OfflinePlaces
 import io.github.greencz.pipflick.offline.PlaceSync
 import io.github.greencz.pipflick.offline.SeenDownloads
@@ -36,5 +37,6 @@ val pipFlickModule = module {
     single { DownloadProgress() }
     single { DownloadNews(get()) }
     single { SeenDownloads(get(), get()) }
+    single { NextEpisodes(androidContext(), get(), get(), get(), get()) }
     single { SubtitleLookStore(androidContext()) }
 }

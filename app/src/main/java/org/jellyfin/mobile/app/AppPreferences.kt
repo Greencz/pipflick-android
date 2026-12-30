@@ -64,6 +64,10 @@ class AppPreferences(context: Context) {
             }
         }
 
+    /** How many episodes come to the phone after somebody saw one from there. None unless they switch it on. */
+    val nextEpisodes: Int
+        get() = sharedPreferences.getInt(Constants.PREF_NEXT_EPISODES, 0)
+
     var storageLocation: String?
         get() = sharedPreferences.getString(Constants.PREF_STORAGE_LOCATION, null)
         set(value) {

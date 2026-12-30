@@ -9,6 +9,7 @@ import io.github.greencz.pipflick.offline.DownloadProgress
 import io.github.greencz.pipflick.offline.DownloadRefusedException
 import io.github.greencz.pipflick.offline.FilmFolder
 import io.github.greencz.pipflick.offline.SubtitleFiles
+import io.github.greencz.pipflick.offline.checkRoomFor
 import io.github.greencz.pipflick.offline.isPhoneFull
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -37,7 +38,7 @@ class DownloadQueue(
     private val news: DownloadNews,
     okHttpClient: OkHttpClient,
 ) {
-    private data class QueuedFile(val file: DownloadFileEntity, val remoteUri: Uri)
+    private data class QueuedFile(val file: DownloadFileEntity, val remoteUri: Uri, val size: Long = 0)
 
     private val _downloader = FileDownloader(okHttpClient)
     private val _downloads = mutableListOf<DownloadFiles>()
@@ -123,7 +124,7 @@ class DownloadQueue(
         queuedFile: QueuedFile,
         progressCallback: FileDownloader.ProgressCallback,
     ) {
-        val (file, remoteUri) = queuedFile
+        val (file, remoteUri, size) = queuedFile
 
         // Verify downloaded files and skip if valid
         if (file.status == DownloadStatus.DOWNLOADED && file.size > 0) {
@@ -137,6 +138,7 @@ class DownloadQueue(
         downloadDao.updateFile(file.copy(status = DownloadStatus.DOWNLOADING))
 
         try {
+            fileDescriptor.checkRoomFor(size)
             _downloader.downloadAndSave(
                 api = api,
                 from = remoteUri,
@@ -189,7 +191,8 @@ class DownloadQueue(
             type = DownloadFileType.ITEM,
             fileName = downloadWithFiles.download.item.path?.replace(Regex("^.*[\\\\/]"), "") ?: error("Missing item path"),
         ),
-        remoteUri = api.libraryApi.getDownloadUrl(downloadWithFiles.download.item.id).toUri()
+        remoteUri = api.libraryApi.getDownloadUrl(downloadWithFiles.download.item.id).toUri(),
+        size = downloadWithFiles.download.item.mediaSources?.firstOrNull()?.size ?: 0,
     )
 
     private suspend fun prepareSubtitles(

@@ -136,4 +136,12 @@
     <string name="downloads_failed_full">Telefon je plný. Uvolni místo a klepni na titul v části Moje stažené.</string>
     <string name="downloads_failed_refused">Tvůj PipFlick ho už nemá, nebo ho nesmíš stahovat.</string>
     <string name="downloads_failed_text">Zkus to znovu klepnutím v části Moje stažené.</string>
+
+    <string name="next_episodes_title">Stahovat další díly automaticky</string>
+    <string name="next_episodes_none">Vypnuto</string>
+    <string name="next_episodes_none_summary">O stažení každého dílu rozhoduješ ty.</string>
+    <string name="next_episodes_one">Jeden další díl</string>
+    <string name="next_episodes_two">Dva další díly</string>
+    <string name="next_episodes_three">Tři další díly</string>
+    <string name="next_episodes_summary">Když dokoukáš díl z části Moje stažené.</string>
 </resources>

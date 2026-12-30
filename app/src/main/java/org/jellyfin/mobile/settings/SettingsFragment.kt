@@ -170,6 +170,17 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             initialSelection = DownloadMethod.DEFAULT.intValue
         }
 
+        val nextEpisodes = listOf(
+            SelectionItem(0, R.string.next_episodes_none, R.string.next_episodes_none_summary),
+            SelectionItem(1, R.string.next_episodes_one, R.string.next_episodes_summary),
+            SelectionItem(2, R.string.next_episodes_two, R.string.next_episodes_summary),
+            SelectionItem(3, R.string.next_episodes_three, R.string.next_episodes_summary),
+        )
+        singleChoice(Constants.PREF_NEXT_EPISODES, nextEpisodes) {
+            titleRes = R.string.next_episodes_title
+            initialSelection = 0
+        }
+
         downloadLocationPreference = pref(Constants.PREF_STORAGE_LOCATION) {
             val location = storageManager.getStorageLocation()
 

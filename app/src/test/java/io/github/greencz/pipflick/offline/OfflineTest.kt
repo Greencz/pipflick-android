@@ -3,6 +3,9 @@ package io.github.greencz.pipflick.offline
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.BaseItemKind
+import org.jellyfin.sdk.model.api.LocationType
 import org.jellyfin.sdk.model.api.UserItemDataDto
 import java.time.LocalDateTime
 import java.util.UUID
@@ -70,21 +73,55 @@ class OfflineTest : FunSpec({
         itemId = id,
     )
 
+    val then = LocalDateTime.of(2026, 1, 1, 0, 0)
+
     test("a film seen on another screen is seen") {
-        SeenDownloads.isSeen(null, known(true)) shouldBe true
-        SeenDownloads.isSeen(place(40), known(true, at = LocalDateTime.of(2026, 1, 1, 0, 0))) shouldBe true
-        SeenDownloads.isSeen(null, null) shouldBe false
+        SeenDownloads.isSeen(null, known(true, at = then), 0) shouldBe true
+        SeenDownloads.isSeen(place(40), known(true, at = then), 0) shouldBe true
+        SeenDownloads.isSeen(null, null, 0) shouldBe false
     }
 
     test("a film somebody watches again is still needed") {
-        SeenDownloads.isSeen(null, known(true, ticks = 5)) shouldBe false
-        SeenDownloads.isSeen(place(40).copy(at = Long.MAX_VALUE), known(true, at = LocalDateTime.of(2026, 1, 1, 0, 0))) shouldBe false
-        SeenDownloads.isSeen(place(95), null) shouldBe true
+        SeenDownloads.isSeen(null, known(true, ticks = 5, at = then), 0) shouldBe false
+        SeenDownloads.isSeen(place(40).copy(at = Long.MAX_VALUE), known(true, at = then), 0) shouldBe false
+        SeenDownloads.isSeen(place(95), null, 0) shouldBe true
+    }
+
+    test("a film that was seen before it came to the phone is still needed") {
+        SeenDownloads.isSeen(null, known(true, at = then), Long.MAX_VALUE) shouldBe false
+        SeenDownloads.isSeen(null, known(true), 1) shouldBe false
+        SeenDownloads.isSeen(place(95), null, 6) shouldBe false
     }
 
     test("only an answer that stays the same is a refusal") {
         listOf(403, 404, 410).all(DownloadRefusedException::isRefusal) shouldBe true
         // Signed out, busy or starting: that passes
         listOf(401, 408, 429, 500, 503).none(DownloadRefusedException::isRefusal) shouldBe true
+    }
+
+    fun episode(number: Int, season: Int = 1, location: LocationType = LocationType.FILE_SYSTEM) = BaseItemDto(
+        id = UUID(season.toLong(), number.toLong()),
+        type = BaseItemKind.EPISODE,
+        parentIndexNumber = season,
+        locationType = location,
+    )
+
+    test("the next episodes come after the one that was seen, without specials and missing ones") {
+        val all = listOf(episode(1), episode(2), episode(1, season = 0), episode(3, location = LocationType.VIRTUAL), episode(1, season = 2))
+        NextEpisodes.pickNext(all, episode(1).id, 2).map { it.id } shouldBe listOf(episode(2).id, episode(1, season = 2).id)
+        NextEpisodes.pickNext(all, episode(9).id, 2) shouldBe emptyList()
+    }
+
+    test("what was seen already is not loaded, unless there is nothing else") {
+        val seen = episode(2).copy(userData = known(true))
+        NextEpisodes.pickNext(listOf(episode(1), seen, episode(3)), episode(1).id, 1).map { it.id } shouldBe listOf(episode(3).id)
+        NextEpisodes.pickNext(listOf(episode(1), seen), episode(1).id, 1) shouldBe listOf(seen)
+    }
+
+    test("what comes by itself leaves room on the phone") {
+        val sizes = listOf(1L, 3L, 1L).map { it * NextEpisodes.LEAVE_FREE }
+        NextEpisodes.howManyFit(sizes, 9 * NextEpisodes.LEAVE_FREE) shouldBe 3
+        NextEpisodes.howManyFit(sizes, 4 * NextEpisodes.LEAVE_FREE) shouldBe 1
+        NextEpisodes.howManyFit(sizes, NextEpisodes.LEAVE_FREE) shouldBe 0
     }
 })

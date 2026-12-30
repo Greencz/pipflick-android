@@ -8,6 +8,7 @@ import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import io.github.greencz.pipflick.offline.OfflinePlaces
+import io.github.greencz.pipflick.offline.NextEpisodes
 import io.github.greencz.pipflick.offline.PlaceSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -37,6 +38,7 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
     private val segments: MediaSegmentRepository by inject()
     private val places: OfflinePlaces by inject()
     private val placeSync: PlaceSync by inject()
+    private val nextEpisodes: NextEpisodes by inject()
     private val timer = SleepTimer(SystemClock::elapsedRealtime)
     private val connection = LostConnection(SystemClock::elapsedRealtime)
 
@@ -120,8 +122,9 @@ class PlayerExtras(private val viewModel: PlayerViewModel) : KoinComponent {
         val player = viewModel.playerOrNull ?: return
         // Before the film is ready the player says 0, and that would throw the real place away
         if (!hasEnded && player.playbackState != Player.STATE_READY) return
-        placeSync.keep(source.download, player.currentPosition, source.runTime.inWholeMilliseconds, hasEnded)
+        val place = placeSync.keep(source.download, player.currentPosition, source.runTime.inWholeMilliseconds, hasEnded)
         if (isOver) placeSync.sendSoon()
+        if (place.isSeen && (isOver || hasEnded)) nextEpisodes.onSeen(source.download)
     }
 
     private fun look() {

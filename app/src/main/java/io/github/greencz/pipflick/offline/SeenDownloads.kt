@@ -36,20 +36,22 @@ class SeenDownloads(
 
     fun find(downloads: List<DownloadEntity>, theirs: Map<Long, UserItemDataDto>): Set<Long> = downloads
         .filter { it.status == DownloadStatus.DOWNLOADED }
-        .filter { isSeen(places.find(it.serverId, it.userId, it.itemId), theirs[it.id]) }
+        .filter { isSeen(places.find(it.serverId, it.userId, it.itemId), theirs[it.id], it.createdAt) }
         .map { it.id }
         .toSet()
 
     companion object {
         private const val AT_ONCE = 50
 
-        /** The one who watched last is right. Somebody who is in the middle of it again still needs it. */
-        fun isSeen(mine: OfflinePlace?, theirs: UserItemDataDto?): Boolean {
+        /**
+         * The one who watched last is right. Somebody who is in the middle of it again still needs it, and so does somebody
+         * who has taken along an old favourite: only what was seen [since] it came to the phone counts.
+         */
+        fun isSeen(mine: OfflinePlace?, theirs: UserItemDataDto?, since: Long): Boolean {
             val at = theirs?.lastPlayedDate?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli() ?: 0L
             return when {
-                theirs == null -> mine?.isSeen == true
-                mine != null && mine.at >= at -> mine.isSeen
-                else -> theirs.played && theirs.playbackPositionTicks == 0L
+                theirs == null || (mine != null && mine.at >= at) -> mine != null && mine.isSeen && mine.at >= since
+                else -> at >= since && theirs.played && theirs.playbackPositionTicks == 0L
             }
         }
     }

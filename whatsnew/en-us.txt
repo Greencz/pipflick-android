@@ -1,4 +1,4 @@
-The phone tells you when a download is ready to watch, or why it did not work. One tap opens My downloads.
-My downloads offers to remove what you have already seen, also what you finished on another screen. It always asks first.
-One film that cannot be downloaded no longer holds up the others.
-The player works with a screen reader: every button has a name and the buttons do not disappear.
+Series can go on by themselves: when you finish an episode from My downloads, the next ones download automatically. You switch it on under This phone, Player and downloads.
+A download never fills up the phone. It checks the size first and leaves some room.
+My downloads only offers to remove what you have watched since you downloaded it, not an old favourite you took along again.
+Menus and questions have the colours of PipFlick.
