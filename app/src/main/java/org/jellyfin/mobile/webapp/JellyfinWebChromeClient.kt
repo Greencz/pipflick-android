@@ -1,5 +1,6 @@
 package org.jellyfin.mobile.webapp
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -64,7 +65,12 @@ class JellyfinWebChromeClient(
         if (url == "about:blank") return false
 
         val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-        context.startActivity(intent)
+        try {
+            context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            // PipFlick: a TV often has no browser
+            Timber.w(e, "Nothing opens this link")
+        }
         return true
     }
 

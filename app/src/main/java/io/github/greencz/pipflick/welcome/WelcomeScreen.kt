@@ -68,6 +68,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.greencz.pipflick.links.OpenRequests
 import io.github.greencz.pipflick.links.PipLink
 import io.github.greencz.pipflick.scan.CodeScanner
+import io.github.greencz.pipflick.tv.TvWelcome
+import io.github.greencz.pipflick.tv.isTv
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -85,8 +87,8 @@ import org.koin.compose.koinInject
 private val Cream = Color(0xFFFFE6A8)
 private val Plum = Color(0xFF2A1040)
 private val Muted = Color(0xFFC9BBDF)
-private const val SEARCH_TIME = 6_000L
-private const val LOOK_AGAIN = 4_000L
+internal const val SEARCH_TIME = 6_000L
+internal const val LOOK_AGAIN = 4_000L
 
 /** The first thing somebody sees: where is your PipFlick? And later, when it does not answer. */
 @Composable
@@ -95,6 +97,10 @@ fun WelcomeScreen(mainViewModel: MainViewModel, isUnreachable: Boolean, controll
     var isOffline by rememberSaveable { mutableStateOf(isUnreachable) }
     LaunchedEffect(Unit) { server = controller.loadSavedServer()?.hostname }
 
+    if (LocalContext.current.isTv) {
+        TvWelcome(server, isUnreachable && isOffline, onOther = { isOffline = false }, onConnected = { mainViewModel.switchServer(it) })
+        return
+    }
     Surface(color = MaterialTheme.colors.background) {
         Box(modifier = Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.Center) {
             Column(
@@ -293,7 +299,7 @@ private fun ColumnScope.NetworkSearch(helper: ConnectionHelper, onChoose: (Strin
 
 /** Calls [onBack] when the phone gets a network after it had none, or changes to another one. */
 @Composable
-private fun OnNetworkBack(onBack: () -> Unit) {
+internal fun OnNetworkBack(onBack: () -> Unit) {
     val context: Context = LocalContext.current
     val current by rememberUpdatedState(onBack)
     DisposableEffect(Unit) {

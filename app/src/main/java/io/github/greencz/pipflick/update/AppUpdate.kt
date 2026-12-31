@@ -69,6 +69,7 @@ class AppUpdate(
 
     /** The newer version, if there is one. */
     suspend fun find(): OfferedApp? = withContext(Dispatchers.IO) {
+        if (!BuildConfig.UPDATES_ITSELF) return@withContext null
         val server = apiClientController.loadSavedServer()?.hostname?.trimEnd('/') ?: return@withContext null
         try {
             httpClient.newCall(Request.Builder().url("$server/PhoneApp").build()).execute().use { response ->
@@ -87,9 +88,13 @@ class AppUpdate(
 
     fun mayInstall() = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
 
-    /** Where somebody allows this app to install its updates. */
+    /** Where somebody allows this app to install its updates. Some TVs only have the list of all apps, or not even that. */
     @RequiresApi(Build.VERSION_CODES.O)
-    fun getPermissionScreen() = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", context.packageName, null))
+    fun getPermissionScreen() = listOf(
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", context.packageName, null)),
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
+        Intent(Settings.ACTION_SECURITY_SETTINGS),
+    ).firstOrNull { it.resolveActivity(context.packageManager) != null } ?: Intent(Settings.ACTION_SETTINGS)
 
     /** Loads it and asks Android to install it. */
     suspend fun install() {

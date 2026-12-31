@@ -6,6 +6,8 @@ import android.content.Intent
 import android.media.session.PlaybackState
 import android.webkit.JavascriptInterface
 import androidx.core.content.ContextCompat
+import io.github.greencz.pipflick.tv.TvProfile
+import io.github.greencz.pipflick.tv.isTv
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
@@ -35,6 +37,7 @@ import org.jellyfin.mobile.webapp.RemotePlayerService
 import org.jellyfin.mobile.webapp.RemoteVolumeProvider
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.util.AuthorizationHeaderBuilder
+import org.jellyfin.sdk.model.api.DeviceProfile
 import org.jellyfin.sdk.model.serializer.toUUID
 import org.json.JSONArray
 import org.koin.core.component.KoinComponent
@@ -48,6 +51,7 @@ class NativeInterface(private val context: Context) : KoinComponent {
     private val activityEventHandler: ActivityEventHandler = get()
     private val remoteVolumeProvider: RemoteVolumeProvider by inject()
     private val deviceProfileBuilder: DeviceProfileBuilder by inject()
+    private val playedByApp by lazy { Json.encodeToString(DeviceProfile.serializer(), TvProfile(deviceProfileBuilder).get()) }
 
     @SuppressLint("HardwareIds")
     @JavascriptInterface
@@ -72,6 +76,18 @@ class NativeInterface(private val context: Context) : KoinComponent {
 
     @JavascriptInterface
     fun getCodecCapabilities(): String = deviceProfileBuilder.getWebCodecCapabilitiesJson()
+
+    /** PipFlick: the page looks and works another way there. */
+    @JavascriptInterface
+    fun isTv(): Boolean = context.isTv
+
+    /** PipFlick: the kinds of films that the player behind the page knows, see TvVideo. */
+    @JavascriptInterface
+    fun getTvProfile(): String = playedByApp
+
+    /** PipFlick: something was sent with the keyboard of the TV, which covers half of the page. */
+    @JavascriptInterface
+    fun hideKeyboard() = emitEvent(ActivityEvent.HideKeyboard)
 
     @JavascriptInterface
     fun hasChromecast(): Boolean = BuildConfig.IS_PROPRIETARY

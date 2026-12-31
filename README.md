@@ -10,6 +10,9 @@ PipFlick for Android is a fork of [Jellyfin for Android](https://github.com/jell
 [**Download PipFlick.apk**](https://github.com/Greencz/pipflick-android/releases/latest/download/PipFlick.apk) for Android 6 or newer. It needs a [PipFlick server](https://github.com/Greencz/pipflick), yours or
 that of a friend, and asks for its address when it starts. Your phone asks once whether your browser may install apps.
 
+The same file works on a TV with Android TV, Google TV or Fire TV: get the app Downloader on the TV and type the address of
+your server with `/app.apk` behind it.
+
 The PipFlick server gives out the same app on its page `/web/#/phone`, and the updates too.
 
 ## What it adds
@@ -23,6 +26,8 @@ The PipFlick server gives out the same app on its page `/web/#/phone`, and the u
 - **A player** with a sleep timer, the next episode, swipes for brightness and sound, and a small window.
 - **Home screen.** A widget with what you were watching, and shortcuts when you hold the icon.
 - **Calendar.** A planned movie night goes into the calendar of the phone, without a permission for it.
+- **On a TV** it looks for the PipFlick in your home, everything works with the remote control, and films play in the player of
+  the TV, which knows more formats than a browser.
 - **A lock** with your fingerprint or the PIN of the phone.
 - **Updates from your own server.** Whoever runs the server gives out the app, no store needed.
 
@@ -34,6 +39,7 @@ You need the Android SDK and Java 21.
 ./gradlew assembleProprietaryDebug      # with Chromecast
 ./gradlew assembleLibreDebug            # without Chromecast
 ./gradlew testProprietaryDebugUnitTest
+./gradlew bundlePlayRelease bundleAmazonRelease   # for a store, which brings the updates itself
 ```
 
 ## Give your people an app of your own

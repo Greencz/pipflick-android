@@ -19,6 +19,15 @@
     <string name="offline_downloads">Moje stažené</string>
     <string name="offline_other">Použít jinou adresu</string>
 
+    <string name="tv_which">Který PipFlick chceš otevřít?</string>
+    <string name="tv_which_text">PipFlick běží u tebe doma nebo u kamaráda. Vybíráš ho jen jednou.</string>
+    <string name="tv_found">Nalezeno u tebe doma</string>
+    <string name="tv_nothing_found">Tady se nic nenašlo. Napiš raději adresu.</string>
+    <string name="tv_elsewhere">Někde jinde</string>
+    <string name="tv_type">Napsat adresu</string>
+    <string name="tv_type_example">Například films.example.com</string>
+    <string name="tv_back">Zpět</string>
+
     <string name="link_other_server_title">Jiný PipFlick</string>
     <string name="link_other_server_message">Tento odkaz patří k %1$s. Používáš %2$s.</string>
     <string name="link_other_server_stay">Zůstat zde</string>

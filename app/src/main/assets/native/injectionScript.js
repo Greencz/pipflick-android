@@ -3,6 +3,7 @@
     const main = document.currentScript.src;
     const deferred = main.includes('?') ? '&deferred=true' : `?deferred=true&ts=${Date.now()}`;
     const scripts = [
+        '/native/nativeVideo.js',
         '/native/nativeshell.js',
         '/native/EventEmitter.js',
         main.concat(deferred)

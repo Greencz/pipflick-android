@@ -1,6 +1,7 @@
 package org.jellyfin.mobile.webapp
 
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
@@ -14,16 +15,26 @@ import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.OptIn
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.media3.common.util.UnstableApi
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import androidx.webkit.WebViewCompat
 import io.github.greencz.pipflick.links.OpenRequests
 import io.github.greencz.pipflick.phone.PhoneBridge
+import io.github.greencz.pipflick.tv.TvButtons
+import io.github.greencz.pipflick.tv.TvVideo
+import io.github.greencz.pipflick.tv.isTv
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -131,7 +142,7 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         val webView = webViewBinding!!.webView
 
         // Apply window insets
-        webView.applyWindowInsetsAsMargins()
+        if (!requireContext().isTv) webView.applyWindowInsetsAsMargins()
 
         // Setup exclusion rects for gestures
         if (AndroidVersion.isAtLeastQ) {
@@ -187,7 +198,43 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         }
     }
 
+    @OptIn(UnstableApi::class)
+    private fun WebView.prepareForTv() {
+        val buttons = requireMainActivity().tvButtons
+        buttons.webView = this
+        // The page finds out that it is on a TV by this
+        settings.userAgentString += " PipFlick Android TV"
+        // It is laid out for a certain width and then made as big as the screen, see nativeshell.js
+        settings.useWideViewPort = true
+        settings.loadWithOverviewMode = true
+        // The film is behind it
+        setBackgroundColor(Color.TRANSPARENT)
+        requestFocus()
+        // The keyboard covers half of the screen, and what somebody writes must not be behind it
+        ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+            view.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom }
+            insets
+        }
+        val video = TvVideo(requireMainActivity(), webViewBinding!!.root, viewLifecycleOwner.lifecycleScope, buttons)
+        video.attach(this, server.hostname)
+        viewLifecycleOwner.lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onStop(owner: LifecycleOwner) = video.onLeave()
+
+                override fun onDestroy(owner: LifecycleOwner) {
+                    video.release()
+                    buttons.webView = null
+                }
+            },
+        )
+    }
+
     override fun onInterceptBackPressed(): Boolean {
+        // The page of a TV knows what Back closes, and leaves the app when there is nothing left
+        if (connected && requireContext().isTv) {
+            requireMainActivity().tvButtons.press(TvButtons.BACK)
+            return true
+        }
         return connected && webappFunctionChannel.goBack()
     }
 
@@ -212,6 +259,7 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         addJavascriptInterface(mediaSegments, "MediaSegments")
 
         PhoneBridge(requireMainActivity(), viewLifecycleOwner.lifecycleScope).attach(this, server.hostname)
+        if (requireContext().isTv) prepareForTv()
 
         val address = server.hostname.trimEnd('/')
         val route = openRequests.take()

@@ -82,11 +82,35 @@ android {
         register("libre") {
             dimension = "variant"
             buildConfigField("boolean", "IS_PROPRIETARY", "false")
+            buildConfigField("boolean", "UPDATES_ITSELF", "true")
         }
         register("proprietary") {
             dimension = "variant"
             buildConfigField("boolean", "IS_PROPRIETARY", "true")
+            buildConfigField("boolean", "UPDATES_ITSELF", "true")
             isDefault = true
+        }
+        // A store brings the updates itself, and does not take apps that do
+        register("play") {
+            dimension = "variant"
+            buildConfigField("boolean", "IS_PROPRIETARY", "true")
+            buildConfigField("boolean", "UPDATES_ITSELF", "false")
+        }
+        // The TVs and tablets of Amazon have nothing from Google
+        register("amazon") {
+            dimension = "variant"
+            buildConfigField("boolean", "IS_PROPRIETARY", "false")
+            buildConfigField("boolean", "UPDATES_ITSELF", "false")
+        }
+    }
+
+    sourceSets {
+        for ((store, like) in mapOf("play" to "proprietary", "amazon" to "libre")) {
+            getByName(store) {
+                java.directories.add("src/$like/java")
+                kotlin.directories.add("src/$like/java")
+                manifest.srcFile("src/$store/AndroidManifest.xml")
+            }
         }
     }
 
@@ -128,6 +152,7 @@ base.archivesName.set("pipflick-android-v${project.getVersionName()}")
 
 dependencies {
     val proprietaryImplementation by configurations
+    val playImplementation by configurations
 
     // Kotlin
     implementation(libs.bundles.coroutines)
@@ -176,6 +201,9 @@ dependencies {
     proprietaryImplementation(libs.androidx.media3.cast)
     proprietaryImplementation(libs.bundles.playservices)
     proprietaryImplementation(libs.playservices.codescanner)
+    playImplementation(libs.androidx.media3.cast)
+    playImplementation(libs.bundles.playservices)
+    playImplementation(libs.playservices.codescanner)
     implementation(libs.libass.media)
 
     // Room

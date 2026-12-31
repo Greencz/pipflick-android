@@ -1,4 +1,19 @@
-const features = [
+const isTv = window.NativeInterface.isTv();
+
+/** Everything about files, other apps and casting is for phones. */
+const TV_FEATURES = [
+    "displaylanguage",
+    "exit",
+    "htmlaudioautoplay",
+    "htmlvideoautoplay",
+    "multiserver",
+    "physicalvolumecontrol",
+    "remotecontrol",
+    "subtitleappearancesettings",
+    "subtitleburnsettings"
+];
+
+const features = isTv ? TV_FEATURES : [
     "castmenuhashchange",
     "clientsettings",
     "displaylanguage",
@@ -16,7 +31,7 @@ const features = [
     "subtitleburnsettings"
 ];
 
-const plugins = [
+const plugins = isTv ? ['NavigationPlugin'] : [
     'NavigationPlugin',
     'ExoPlayerPlugin',
     'ExternalPlayerPlugin',
@@ -99,19 +114,51 @@ window.NativeShell = {
     }
 };
 
+if (isTv) {
+    // The TV look is made for a screen this wide. Android would give the page less, and everything would be too big
+    document.querySelector('meta[name=viewport]').content = 'width=1280';
+
+    Object.assign(window.NativeShell, {
+        // The app plays the film behind the page
+        attachVideo: (video) => window.PipFlickVideoElement?.dress(video) === true,
+        hideKeyboard: () => window.NativeInterface.hideKeyboard(),
+        // Android would show it among the notifications, which a TV has none of
+        updateMediaSession() {},
+        hideMediaSession() {},
+        // The page fills the screen anyway
+        enableFullscreen() {},
+        disableFullscreen() {}
+    });
+}
+
+/** The films that the app plays and the music and subtitles that the page does. */
+function getTvProfile(profile) {
+    const films = JSON.parse(window.NativeInterface.getTvProfile());
+    const isForMusic = ({ Type }) => Type === 'Audio';
+    return {
+        ...profile,
+        MaxStaticBitrate: films.MaxStaticBitrate,
+        DirectPlayProfiles: [ ...films.DirectPlayProfiles, ...profile.DirectPlayProfiles.filter(isForMusic) ],
+        TranscodingProfiles: [ ...films.TranscodingProfiles, ...profile.TranscodingProfiles.filter(isForMusic) ],
+        ContainerProfiles: [],
+        CodecProfiles: [ ...films.CodecProfiles, ...profile.CodecProfiles.filter(isForMusic) ]
+    };
+}
+
 function getDeviceProfile(profileBuilder, item) {
-    return profileBuilder();
+    const profile = profileBuilder();
+    return isTv && window.PipFlickVideoElement ? getTvProfile(profile) : profile;
 }
 
 window.NativeShell.AppHost = {
     init() {},
     getDefaultLayout() {
-        return "mobile";
+        return isTv ? "tv" : "mobile";
     },
     supports(command) {
         command = command.toLowerCase();
         if (command === "chromecast") {
-            return window.NativeInterface.hasChromecast();
+            return !isTv && window.NativeInterface.hasChromecast();
         }
         return features.includes(command);
     },

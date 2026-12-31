@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.OrientationEventListener
 import android.view.View
 import android.widget.Toast
@@ -28,6 +29,8 @@ import io.github.greencz.pipflick.offline.PlaceSync
 import io.github.greencz.pipflick.phone.AppLock
 import io.github.greencz.pipflick.phone.FullPage
 import io.github.greencz.pipflick.phone.SmallWindow
+import io.github.greencz.pipflick.tv.TvButtons
+import io.github.greencz.pipflick.tv.isTv
 import io.github.greencz.pipflick.update.DailyWork
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -61,6 +64,7 @@ class MainActivity : AppCompatActivity() {
     private val appLock: AppLock by inject()
     val smallWindow by lazy { SmallWindow(this) }
     val fullPage by lazy { FullPage(this) }
+    val tvButtons by lazy { TvButtons(this) }
 
     var serviceBinder: RemotePlayerService.ServiceBinder? = null
         private set
@@ -164,7 +168,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        DailyWork.schedule(this)
+        // It only tells about news on the phone. On a TV the page says when there is a newer version
+        if (!isTv) DailyWork.schedule(this)
         get<PlaceSync>().sendWhatWaits()
 
         // Setup Chromecast
@@ -175,6 +180,9 @@ class MainActivity : AppCompatActivity() {
             linkOpener.open(this, intent)
         }
     }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        (isTv && tvButtons.onKey(event)) || super.dispatchKeyEvent(if (isTv) tvButtons.translate(event) else event)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

@@ -22,6 +22,15 @@
     <string name="offline_downloads">My downloads</string>
     <string name="offline_other">Use another address</string>
 
+    <string name="tv_which">Which PipFlick do you want to open?</string>
+    <string name="tv_which_text">PipFlick runs at your home or at a friend\'s. You choose it only once.</string>
+    <string name="tv_found">Found in your home</string>
+    <string name="tv_nothing_found">Nothing was found here. Type the address instead.</string>
+    <string name="tv_elsewhere">Somewhere else</string>
+    <string name="tv_type">Type an address</string>
+    <string name="tv_type_example">For example films.example.com</string>
+    <string name="tv_back">Back</string>
+
     <string name="link_other_server_title">Another PipFlick</string>
     <string name="link_other_server_message">This link belongs to %1$s. You are using %2$s.</string>
     <string name="link_other_server_stay">Stay here</string>

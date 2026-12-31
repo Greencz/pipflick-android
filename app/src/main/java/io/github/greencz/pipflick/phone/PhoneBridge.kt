@@ -22,6 +22,7 @@ import io.github.greencz.pipflick.notices.WebPush
 import io.github.greencz.pipflick.offline.DownloadProgress
 import io.github.greencz.pipflick.offline.PlayDownload
 import io.github.greencz.pipflick.subtitles.SubtitleLookStore
+import io.github.greencz.pipflick.tv.isTv
 import io.github.greencz.pipflick.update.AppUpdate
 import io.github.greencz.pipflick.update.OfferedApp
 import kotlinx.coroutines.CoroutineScope
@@ -48,8 +49,6 @@ import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.MainActivity
 import org.jellyfin.mobile.app.AppPreferences
@@ -84,17 +83,9 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
     @SuppressLint("RequiresFeature")
     fun attach(webView: WebView, server: String) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
-        WebViewCompat.addWebMessageListener(webView, NAME, getOrigins(server)) { _, message, _, isMainFrame, reply ->
+        WebViewCompat.addWebMessageListener(webView, if (activity.isTv) TV_NAME else NAME, getPageOrigins(server)) { _, message, _, isMainFrame, reply ->
             if (isMainFrame) onMessage(message, reply)
         }
-    }
-
-    /** Some servers send everybody from http on to https. */
-    private fun getOrigins(server: String): Set<String> {
-        val url = server.toHttpUrlOrNull() ?: return emptySet()
-        val host = if (':' in url.host) "[${url.host}]" else url.host
-        val port = if (url.port == HttpUrl.defaultPort(url.scheme)) "" else ":${url.port}"
-        return setOf("${url.scheme}://$host$port", "https://$host")
     }
 
     @SuppressLint("RequiresFeature")
@@ -203,9 +194,9 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
             put("version", BuildConfig.VERSION_NAME)
             put("step", step.name.lowercase(Locale.ROOT))
             put("percent", percent)
-            put("canAddWidget", ContinueWidget.canAsk(activity))
-            put("canAddToCalendar", true)
-            put("canPick", true)
+            put("canAddWidget", !activity.isTv && ContinueWidget.canAsk(activity))
+            put("canAddToCalendar", !activity.isTv)
+            put("canPick", !activity.isTv)
             if (offered == null) put("update", JsonNull) else putJsonObject("update") { putOffered(offered) }
             putJsonObject("lock") {
                 put("isPossible", lock.isPossible(activity))
@@ -298,6 +289,9 @@ class PhoneBridge(private val activity: MainActivity, private val scope: Corouti
 
     private companion object {
         const val NAME = "PipFlickPhone"
+
+        /** Another one, because the page offers everything that a phone can do where it finds the first */
+        const val TV_NAME = "PipFlickTv"
         const val PERCENT = 100
 
         /** A question to the database may only have so many parts */
